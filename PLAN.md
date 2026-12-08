@@ -1,0 +1,120 @@
+# CineSniper: Never Miss Your Perfect Seat.
+
+Tells you the moment Star Cineplex tickets go on sale. Later, holds your preferred seats and sends the payment link.
+
+## Status
+- **Current phase:** 1 (not started)
+- **Base code:** imported from `Prometheus2003/movie-alert`. It has no LICENSE file, so this repo stays **private**.
+- **Already works (in code):** watchlist, availability checks, Telegram alerts, dashboard
+- **Missing:** login, seat selection, seat hold
+- **Checked on 8 Dec 2026** (temporary copy): backend tests 25/25 pass, type check passes on both sides. Frontend `npm audit` reports 2 issues (`postcss`, bundled with Next.js).
+- **Not verified yet:** live data from Star Cineplex, Playwright page check
+
+## Decisions
+- Personal tool. No sign-up, no multi-user.
+- Database is **SQLite**. No Neon, no Prisma.
+- Keep the existing dashboard, locked with `ADMIN_TOKEN`.
+- Payment and OTP are always done by hand.
+- No bypassing CAPTCHA or bot protection.
+- Seats are held once. No repeated re-locking.
+- Friends may get alerts through a Telegram group, nothing more.
+
+## Stack
+- **Backend:** Node.js 22, TypeScript, Express, SQLite (`node:sqlite`), Playwright, Telegram Bot API
+- **Frontend:** Next.js 15, React 19, TypeScript, Tailwind 3, Framer Motion
+
+## Working rules (AI agents must follow)
+1. One phase at a time.
+2. Before starting, explain in simple Bangla what will be done and which files change.
+3. Change nothing until the owner says so. **"Mahdi"** is the code word for making a change.
+4. Do not touch code outside the current phase.
+5. At the end: run tests, explain what changed, update this file.
+6. Never commit tokens, passwords or cookies.
+
+## Prompt template
+> Read `PLAN.md`. We are doing Phase **N**. First explain in Bangla what you will do, which files change and what can go wrong. Change nothing until I say "Mahdi".
+
+---
+
+## Phase 1: Setup and rename
+**Goal:** the code runs on your machine under the name CineSniper.
+- Install backend and frontend, run tests and type check
+- `npx playwright install chromium`
+- Replace "Movie Alert" / "MovieAlert" with CineSniper
+- Review the `postcss` audit issues (do not run `npm audit fix --force`)
+
+**Files:** search the repo for `movie ?alert` (README, `backend/src`, tests, `.env.example`, Dockerfile, `frontend/app`, `SettingsView.tsx`). Keep the database file name.
+**Done when:** tests pass, the dashboard opens, `npm run check:once` shows live data
+
+## Phase 2: Alerts live (most urgent)
+**Goal:** 24/7 monitoring with alerts on your phone. Mostly setup.
+- Create a Telegram bot with BotFather, get the chat id
+- Set `ADMIN_TOKEN`, bot token and chat id in `.env`
+- Host the backend **with a persistent disk** (Railway volume or an always-on PC)
+- Add movies and branches from the dashboard
+
+**Note:** Playwright may be blocked from cloud servers. Data checks should keep working.
+**Done when:** the test message arrives, `/health` is OK, the watchlist survives a redeploy
+
+## Phase 3: Faster, louder alerts
+**Goal:** less delay, hard to miss.
+- Lower the minimum check interval from 60s to 30s
+- Repeat the "booking open" alert a few times (this alert only)
+- Back off on HTTP 429, keep the existing retry logic
+
+**Files:** `config.ts`, `monitor.ts`, `server.ts`, `notifier.ts`, `SettingsView.tsx`, interval labels in `HomeView.tsx` and `WatchlistView.tsx`, tests
+**Done when:** a test with fake data shows the repeated alert and old tests still pass
+
+## Phase 4: Booking research (no code, needs a PC)
+**Goal:** learn how the site actually books a seat.
+- Make one booking with your own account while watching the DevTools Network tab
+- Write down: login, seat map, seat hold, hold duration, payment link
+- Note where CAPTCHA or OTP appears
+- Check whether the site's terms forbid automation
+
+**Warning:** remove cookies, tokens, OTPs and phone numbers before sharing anything in chat or GitHub.
+**Output:** `docs/booking-research.md`
+**Done when:** there is a clear yes/no on auto-hold. If no, alerts are the final product.
+
+## Phase 5: Connect your Star Cineplex account
+**Goal:** the bot stays logged in to your account.
+- Store the session the way Phase 4 findings allow
+- Keep it as a server secret only, never in logs or API responses
+- Telegram message when the session expires
+
+**Done when:** the bot can report whether the session is valid
+
+## Phase 6: Preferences and seat matching
+**Goal:** decide which show and seats to take. No holding yet.
+- Input: movie, branch, date, time, hall, seat count, seat priority
+- Fallback: adjacent seats in the same or a nearby row
+- Database migration and a small dashboard form
+
+**Files:** `db.ts`, `store.ts`, `server.ts`, new `seatMatcher.ts`, tests, frontend
+**Done when:** tests with different seat maps pick the right seats
+
+## Phase 7: Seat hold and payment link
+**Goal:** when tickets open, hold the seats and send the link.
+- **Dry run** first: only report what would be held
+- Then a real hold, **once**
+- Telegram: show, seats, price, time left, payment link
+- On failure, send the normal booking link immediately
+- On/off switch
+
+**Done when:** the full flow works once on a currently running movie
+
+---
+
+> Do not start the phases below until 1 to 7 are done.
+
+## Phase 8: Telegram controls
+`/status`, `/watch <movie>`, `/pause`. Accept commands only from your own chat id.
+**Done when:** you can view and change the watchlist from your phone
+
+## Phase 9: Sold-out rescue
+Alert when a seat frees up in a full show, optionally auto-hold. Builds on the existing "available again" alert.
+**Done when:** fake data with a returned seat sends exactly one alert
+
+## Phase 10: Click-to-pick seat map
+Set seat priority by clicking a hall map. Only if Phase 4 finds seat map data.
+**Done when:** the Phase 6 matcher follows the clicked order
