@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { ChangeEvent, ShowInfo, Snapshot } from "./types.js";
+import type { ChangeEvent, ShowInfo, Snapshot } from "../types.js";
 
 const hash = (parts: string[]) => createHash("sha1").update([...parts].sort().join("|")).digest("hex").slice(0, 12);
 const uniq = <T>(xs: T[]) => Array.from(new Set(xs));

@@ -1,8 +1,8 @@
 /** Run one check from the command line and print what the monitor sees (no scheduler). */
 import { fetchApiSnapshot } from "../sources/starApi.js";
 import { verifyMoviePage, closeBrowser } from "../sources/pageVerifier.js";
-import { summarize } from "../diff.js";
-import { fmtDate, fmtTime } from "../format.js";
+import { summarize } from "../monitor/diff.js";
+import { fmtDate, fmtTime } from "../notifications/format.js";
 
 const snap = await fetchApiSnapshot();
 console.log("Movie:", snap.movie ? `${snap.movie.title} [${snap.movie.classification}] ${snap.movie.pageUrl}` : "not listed");

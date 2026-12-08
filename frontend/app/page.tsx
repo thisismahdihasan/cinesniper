@@ -1,13 +1,13 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useState } from "react";
-import { DiscoverView } from "@/components/DiscoverView";
-import { HomeView } from "@/components/HomeView";
-import { MovieModal } from "@/components/MovieModal";
-import { NotificationsView } from "@/components/NotificationsView";
-import { SettingsView } from "@/components/SettingsView";
-import { STATUS_META } from "@/components/StatusBadge";
-import { WatchlistView } from "@/components/WatchlistView";
+import { DiscoverView } from "@/components/views/DiscoverView";
+import { HomeView } from "@/components/views/HomeView";
+import { MovieModal } from "@/components/movie/MovieModal";
+import { NotificationsView } from "@/components/views/NotificationsView";
+import { SettingsView } from "@/components/views/SettingsView";
+import { STATUS_META } from "@/components/movie/StatusBadge";
+import { WatchlistView } from "@/components/views/WatchlistView";
 import { API_URL, apiGet, type State } from "@/lib/api";
 import type { Ctx, TabId } from "@/lib/ctx";
 

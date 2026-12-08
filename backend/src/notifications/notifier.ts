@@ -1,9 +1,9 @@
-import { getDb, getSetting, nowIso } from "./db.js";
+import { getDb, getSetting, nowIso } from "../database/db.js";
 import { renderEvent, type RenderedMessage } from "./format.js";
-import { log } from "./logger.js";
+import { log } from "../utils/logger.js";
 import { sendTelegramWithRetry, telegramConfigured } from "./telegram.js";
-import { config } from "./config.js";
-import type { ChangeEvent, MovieInfo, PageVerification, ShowInfo } from "./types.js";
+import { config } from "../config.js";
+import type { ChangeEvent, MovieInfo, PageVerification, ShowInfo } from "../types.js";
 
 type Sender = typeof sendTelegramWithRetry;
 let sender: Sender = sendTelegramWithRetry;

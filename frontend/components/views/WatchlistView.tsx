@@ -3,9 +3,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { apiDelete, apiPatch, fmtDate, fmtTime, listingLabel, timeAgo, type NotificationPrefs, type WatchItem } from "@/lib/api";
 import type { Ctx } from "@/lib/ctx";
-import { Switch } from "./PrefToggles";
-import { Poster } from "./Poster";
-import { JobBadge } from "./StatusBadge";
+import { Switch } from "../settings/PrefToggles";
+import { Poster } from "../movie/Poster";
+import { JobBadge } from "../movie/StatusBadge";
 
 export async function patchWatch(ctx: Ctx, id: number, body: { prefs?: Partial<NotificationPrefs>; paused?: boolean }, okMsg?: string) {
   try {

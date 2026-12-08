@@ -62,17 +62,25 @@ A per-film master switch mutes a film while still monitoring it. **Pause** stops
 ## Project layout
 
 ```
-backend/     Node.js + Express + TypeScript monitor (Playwright, SQLite via node:sqlite, Telegram)
-  src/sources/starApi.ts      reads official public JSON (catalogue, shows, venues) + validates its structure
-  src/sources/pageVerifier.ts Playwright check of the real movie page
-  src/db.ts                   SQLite schema + versioned migrations (v1 original, v2 multi-movie)
-  src/store.ts                catalogue, watchlist, per-movie preferences, jobs, showtime history
-  src/diff.ts                 compares snapshots → change events (pure, unit-tested)
-  src/notifier.ts             de-duplication, preferences, Telegram delivery + retries
-  src/monitor.ts              multi-movie engine: scheduler, retries, error streaks, restart recovery
-  src/server.ts               REST API for the dashboard + /health
-  test/                       unit tests (diff/format) + end-to-end scenario tests
-frontend/    Next.js 15 + TypeScript + Tailwind + Framer Motion dashboard
+backend/            Node.js + Express + TypeScript monitor
+  src/index.ts        starts the server and the scheduler
+  src/config.ts       all settings read from .env
+  src/types.ts        shared data shapes
+  src/api/            REST API for the dashboard + /health
+  src/monitor/        the checking loop and "what changed?" comparison
+  src/sources/        reads Star Cineplex (JSON API + Playwright page check)
+  src/notifications/  builds messages and sends them to Telegram
+  src/database/       SQLite schema, migrations and queries
+  src/utils/          logger
+  src/cli/            small commands you run by hand
+  test/               unit and end-to-end tests
+frontend/           Next.js 15 + TypeScript + Tailwind dashboard
+  app/                the page and global styles
+  components/views/     one file per dashboard section
+  components/movie/     movie cards, details and showtimes
+  components/settings/  controls, history and preferences
+  lib/                API calls and shared helpers
+.github/workflows/  CI: type check, test and build on every push
 ```
 
 ---

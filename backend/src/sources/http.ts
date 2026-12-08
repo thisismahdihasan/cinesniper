@@ -1,5 +1,5 @@
 import { config } from "../config.js";
-import { log } from "../logger.js";
+import { log } from "../utils/logger.js";
 
 export type ErrorKind = "network" | "http" | "structure" | "page" | "unknown";
 

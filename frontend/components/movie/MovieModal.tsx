@@ -3,12 +3,12 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { apiGet, fmtDate, fmtDateTime, listingLabel, stripHtml, timeAgo, type Movie, type MovieCard, type NotificationPrefs, type Show, type WatchDetail } from "@/lib/api";
 import type { Ctx } from "@/lib/ctx";
-import { addToWatchlist } from "./DiscoverView";
-import { PrefToggles } from "./PrefToggles";
+import { addToWatchlist } from "../views/DiscoverView";
+import { PrefToggles } from "../settings/PrefToggles";
 import { Poster } from "./Poster";
 import { Showtimes } from "./Showtimes";
 import { JobBadge } from "./StatusBadge";
-import { bookingText, patchWatch, removeWatch } from "./WatchlistView";
+import { bookingText, patchWatch, removeWatch } from "../views/WatchlistView";
 
 type MovieDetail = { movie: MovieCard; shows: Show[] | null; showsSource: string; showsError: string | null };
 type HistTab = "changes" | "alerts" | "showtimes" | "checks";

@@ -1,4 +1,4 @@
-import { getDb, nowIso } from "./db.js";
+import { getDb, nowIso } from "../database/db.js";
 
 type Level = "debug" | "info" | "warn" | "error";
 

@@ -2,10 +2,10 @@
 import { useEffect, useState } from "react";
 import { apiPost, type NotificationPrefs } from "@/lib/api";
 import type { Ctx } from "@/lib/ctx";
-import { Controls } from "./Controls";
-import { History } from "./History";
-import { PreferencesPanel } from "./PreferencesPanel";
-import { PrefToggles, Switch } from "./PrefToggles";
+import { Controls } from "../settings/Controls";
+import { History } from "../settings/History";
+import { PreferencesPanel } from "../settings/PreferencesPanel";
+import { PrefToggles, Switch } from "../settings/PrefToggles";
 
 const INTERVALS = [60, 120, 180, 300, 600, 900, 1800, 3600];
 const fmtInterval = (s: number) => (s < 3600 ? `${s / 60} min` : "1 hour");

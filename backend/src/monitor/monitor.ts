@@ -10,14 +10,14 @@
  * film/round is marked as an error.
  */
 import { createHash } from "node:crypto";
-import { config } from "./config.js";
-import { getDb, getSetting, nowIso, prune, setSetting } from "./db.js";
+import { config } from "../config.js";
+import { getDb, getSetting, nowIso, prune, setSetting } from "../database/db.js";
 import { diffSnapshots, summarize } from "./diff.js";
-import { log } from "./logger.js";
-import { notifyEvent, notifySystem, retryFailed } from "./notifier.js";
-import { MonitorError } from "./sources/http.js";
-import { verifyMoviePage } from "./sources/pageVerifier.js";
-import { liveSource, type DataSource } from "./sources/starApi.js";
+import { log } from "../utils/logger.js";
+import { notifyEvent, notifySystem, retryFailed } from "../notifications/notifier.js";
+import { MonitorError } from "../sources/http.js";
+import { verifyMoviePage } from "../sources/pageVerifier.js";
+import { liveSource, type DataSource } from "../sources/starApi.js";
 import {
   activeWatchItems,
   findListedMatch,
@@ -34,8 +34,8 @@ import {
   upsertListing,
   type MovieRow,
   type WatchRow,
-} from "./store.js";
-import { esc } from "./telegram.js";
+} from "../database/store.js";
+import { esc } from "../notifications/telegram.js";
 import {
   EVENT_PREF,
   type ChangeEvent,
@@ -45,7 +45,7 @@ import {
   type PageVerification,
   type ShowInfo,
   type Snapshot,
-} from "./types.js";
+} from "../types.js";
 
 const short = (s: string) => createHash("sha1").update(s).digest("hex").slice(0, 10);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

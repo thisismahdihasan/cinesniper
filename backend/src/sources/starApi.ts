@@ -4,7 +4,7 @@
  * tokens are used; only anonymous public GET requests.
  */
 import { config, movieRegex } from "../config.js";
-import { log } from "../logger.js";
+import { log } from "../utils/logger.js";
 import type { MovieInfo, ShowInfo, Snapshot, Venue } from "../types.js";
 import { getJson, MonitorError } from "./http.js";
 

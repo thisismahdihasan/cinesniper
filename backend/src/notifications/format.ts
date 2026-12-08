@@ -1,7 +1,7 @@
-import { config } from "./config.js";
-import { humanStatus } from "./diff.js";
+import { config } from "../config.js";
+import { humanStatus } from "../monitor/diff.js";
 import { esc } from "./telegram.js";
-import type { ChangeEvent, MovieInfo, PageVerification, ShowInfo } from "./types.js";
+import type { ChangeEvent, MovieInfo, PageVerification, ShowInfo } from "../types.js";
 
 const MAX_LEN = 3900; // Telegram hard limit is 4096
 

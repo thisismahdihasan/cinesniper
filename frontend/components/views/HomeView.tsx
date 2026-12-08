@@ -3,8 +3,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { apiGet, fmtDate, fmtDateTime, fmtTime, stripHtml, timeAgo, type EventRow, type NotificationRow } from "@/lib/api";
 import type { Ctx } from "@/lib/ctx";
-import { Poster } from "./Poster";
-import { JobBadge, STATUS_META } from "./StatusBadge";
+import { Poster } from "../movie/Poster";
+import { JobBadge, STATUS_META } from "../movie/StatusBadge";
 
 export function HomeView({ ctx }: { ctx: Ctx }) {
   const { state, now } = ctx;

@@ -7,7 +7,7 @@
  * Plain page loads only: no login, no clicking through to seat selection, no CAPTCHA handling.
  */
 import { config } from "../config.js";
-import { log } from "../logger.js";
+import { log } from "../utils/logger.js";
 import type { PageVerification } from "../types.js";
 
 type Browser = import("playwright").Browser;

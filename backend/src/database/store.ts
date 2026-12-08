@@ -1,7 +1,7 @@
 /** Data access for the multi-movie model: movies, watchlist, preferences, jobs, availability history. */
-import { config } from "./config.js";
+import { config } from "../config.js";
 import { getDb, getSetting, matchKey, nowIso } from "./db.js";
-import { DEFAULT_PREFS, type JobStatus, type MovieInfo, type NotificationPrefs, type ShowInfo, type Snapshot } from "./types.js";
+import { DEFAULT_PREFS, type JobStatus, type MovieInfo, type NotificationPrefs, type ShowInfo, type Snapshot } from "../types.js";
 
 // ---------------- movies ----------------
 export interface MovieRow {

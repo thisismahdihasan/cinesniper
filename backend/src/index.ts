@@ -1,10 +1,10 @@
 import { config } from "./config.js";
-import { getDb } from "./db.js";
-import { log } from "./logger.js";
-import { bootScheduler, shutdownScheduler } from "./monitor.js";
-import { createServer } from "./server.js";
+import { getDb } from "./database/db.js";
+import { log } from "./utils/logger.js";
+import { bootScheduler, shutdownScheduler } from "./monitor/monitor.js";
+import { createServer } from "./api/server.js";
 import { closeBrowser } from "./sources/pageVerifier.js";
-import { telegramConfigured } from "./telegram.js";
+import { telegramConfigured } from "./notifications/telegram.js";
 
 getDb();
 if (!config.adminToken) log.warn("ADMIN_TOKEN is not set: dashboard controls are unprotected. Set it before deploying.");

@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { diffSnapshots } from "../src/diff.js";
-import { renderEvent } from "../src/format.js";
-import { matchesPreferences } from "../src/notifier.js";
+import { diffSnapshots } from "../src/monitor/diff.js";
+import { renderEvent } from "../src/notifications/format.js";
+import { matchesPreferences } from "../src/notifications/notifier.js";
 import type { MovieInfo, ShowInfo, Snapshot } from "../src/types.js";
 
 const movie: MovieInfo = {

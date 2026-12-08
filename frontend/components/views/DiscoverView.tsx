@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { apiGet, apiPost, fmtDate, listingLabel, type MovieCard, type WatchItem } from "@/lib/api";
 import type { Ctx } from "@/lib/ctx";
-import { Poster } from "./Poster";
+import { Poster } from "../movie/Poster";
 
 type Filter = "all" | "now" | "upcoming";
 

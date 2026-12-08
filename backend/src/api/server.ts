@@ -1,10 +1,10 @@
 import cors from "cors";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { timingSafeEqual } from "node:crypto";
-import { config } from "./config.js";
-import { getDb, nowIso, setSetting } from "./db.js";
-import { summarize } from "./diff.js";
-import { log } from "./logger.js";
+import { config } from "../config.js";
+import { getDb, nowIso, setSetting } from "../database/db.js";
+import { summarize } from "../monitor/diff.js";
+import { log } from "../utils/logger.js";
 import {
   checkIntervalSeconds,
   currentStatus,
@@ -18,9 +18,9 @@ import {
   showsFor,
   startMonitoring,
   stopMonitoring,
-} from "./monitor.js";
-import { getPreferences, telegramEnabled, TIME_WINDOWS, type Preferences, type TimeWindow } from "./notifier.js";
-import { getVenues } from "./sources/starApi.js";
+} from "../monitor/monitor.js";
+import { getPreferences, telegramEnabled, TIME_WINDOWS, type Preferences, type TimeWindow } from "../notifications/notifier.js";
+import { getVenues } from "../sources/starApi.js";
 import {
   activeWatchItems,
   addWatch,
@@ -39,9 +39,9 @@ import {
   WatchlistError,
   type MovieRow,
   type WatchRow,
-} from "./store.js";
-import { sendTelegram, telegramConfigured } from "./telegram.js";
-import type { Venue } from "./types.js";
+} from "../database/store.js";
+import { sendTelegram, telegramConfigured } from "../notifications/telegram.js";
+import type { Venue } from "../types.js";
 
 let venuesMemo: Venue[] = [];
 async function venues(): Promise<Venue[]> {

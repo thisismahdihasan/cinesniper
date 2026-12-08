@@ -20,11 +20,11 @@ Object.assign(process.env, {
   ADMIN_TOKEN: "",
 });
 
-const { getDb, closeDb, setSetting } = await import("../src/db.js");
-const { setSource, runCheck, bootScheduler, shutdownScheduler, runtimeInfo, currentStatus } = await import("../src/monitor.js");
-const { setSender } = await import("../src/notifier.js");
-const store = await import("../src/store.js");
-const { createServer } = await import("../src/server.js");
+const { getDb, closeDb, setSetting } = await import("../src/database/db.js");
+const { setSource, runCheck, bootScheduler, shutdownScheduler, runtimeInfo, currentStatus } = await import("../src/monitor/monitor.js");
+const { setSender } = await import("../src/notifications/notifier.js");
+const store = await import("../src/database/store.js");
+const { createServer } = await import("../src/api/server.js");
 const { MonitorError } = await import("../src/sources/http.js");
 type MovieInfo = import("../src/types.js").MovieInfo;
 type ShowInfo = import("../src/types.js").ShowInfo;
