@@ -11,7 +11,7 @@ import { WatchlistView } from "@/components/views/WatchlistView";
 import { API_URL, apiGet, type State } from "@/lib/api";
 import type { Ctx, TabId } from "@/lib/ctx";
 
-const TOKEN_KEY = "movie-alert-admin-token";
+const TOKEN_KEY = "cinesniper-admin-token";
 const TABS: { id: TabId; label: string; icon: string }[] = [
   { id: "home", label: "Home", icon: "🏠" },
   { id: "discover", label: "Discover", icon: "🔎" },
@@ -85,7 +85,7 @@ export default function Dashboard() {
   if (!state) {
     return (
       <main className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center gap-4 p-6 text-center">
-        <div className="font-display text-5xl tracking-wider">Movie Alert</div>
+        <div className="font-display text-5xl tracking-wider">CineSniper</div>
         {connErr ? (
           <div className="card p-5 text-sm text-red-300">
             Can&apos;t reach the monitoring backend at <code className="text-zinc-300">{API_URL}</code>
@@ -121,10 +121,11 @@ export default function Dashboard() {
     <main className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 lg:px-8">
       <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <button className="flex items-center gap-3 text-left" onClick={() => go("home")}>
-          <div className="grid h-9 w-9 place-items-center rounded-xl bg-crimson font-display text-xl shadow-glow">M</div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.svg" alt="" className="h-10 w-10 rounded-xl shadow-glow" />
           <div>
-            <div className="font-display text-2xl leading-none tracking-wider">Movie Alert</div>
-            <div className="text-xs text-zinc-500">Star Cineplex ticket monitor · Bangladesh</div>
+            <div className="font-display text-2xl leading-none tracking-wider">CineSniper</div>
+            <div className="text-xs text-zinc-500">Never Miss Your Perfect Seat.</div>
           </div>
         </button>
         <div className="flex items-center gap-3 text-xs text-zinc-400">

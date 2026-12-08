@@ -66,7 +66,7 @@ export const config = {
 
   userAgent: str(
     "HTTP_USER_AGENT",
-    "MovieAlert/1.0 (personal ticket-availability monitor; polite 2-min polling)",
+    "CineSniper/1.0 (personal ticket-availability monitor; polite 2-min polling)",
   ),
 };
 

@@ -74,7 +74,7 @@ export function renderEvent(ev: ChangeEvent, movie: MovieInfo | null, page: Page
     case "BOOKING_OPEN": {
       const first = shows[0];
       text = [
-        `🎬 <b>MOVIE ALERT: ${title.toUpperCase()}</b>`,
+        `🎬 <b>CINESNIPER: ${title.toUpperCase()}</b>`,
         `🔥 <b>Booking is now OPEN!</b> ${title.toUpperCase()} TICKETS ARE LIVE!`,
         ``,
         first
@@ -112,7 +112,7 @@ export function renderEvent(ev: ChangeEvent, movie: MovieInfo | null, page: Page
       const d = ev.data ?? {};
       const listed = Boolean(movie);
       text = [
-        `🎬 <b>MOVIE ALERT: ${title.toUpperCase()}</b>`,
+        `🎬 <b>CINESNIPER: ${title.toUpperCase()}</b>`,
         `👀 Now monitoring this film.`,
         listed ? `Status: <b>${esc(humanStatus(movie!.classification, movie!.isNowShowing))}</b>` : `Not listed on Star Cineplex yet. You'll be alerted when it appears.`,
         listed
@@ -191,7 +191,7 @@ export function renderEvent(ev: ChangeEvent, movie: MovieInfo | null, page: Page
       text = `${title}: ${esc(ev.message)}`;
   }
   // Every per-movie alert names its film on the first line.
-  return { text: clip(`🎬 <b>MOVIE ALERT: ${title.toUpperCase()}</b>\n${text}`), button: bookBtn };
+  return { text: clip(`🎬 <b>CINESNIPER: ${title.toUpperCase()}</b>\n${text}`), button: bookBtn };
 }
 
 function clip(s: string): string {

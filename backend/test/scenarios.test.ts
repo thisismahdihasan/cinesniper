@@ -8,7 +8,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const dbFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "movie-alert-")), "test.db");
+const dbFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "cinesniper-")), "test.db");
 Object.assign(process.env, {
   DATABASE_PATH: dbFile,
   TELEGRAM_BOT_TOKEN: "test-token",
@@ -97,7 +97,7 @@ test("1. add Avengers: Doomsday to the watchlist", async () => {
   await runCheck("manual");
   const msgs = take();
   assert.equal(msgs.length, 1);
-  assert.match(msgs[0], /MOVIE ALERT: AVENGERS: DOOMSDAY/);
+  assert.match(msgs[0], /CINESNIPER: AVENGERS: DOOMSDAY/);
   assert.match(msgs[0], /Booking: Not open yet/);
   assert.equal(jobOf("Avengers: Doomsday").status, "monitoring");
 });
@@ -175,7 +175,7 @@ test("6. detect when advance booking opens", async () => {
   await runCheck("manual");
   const msgs = take();
   assert.equal(msgs.length, 1);
-  assert.match(msgs[0], /MOVIE ALERT: AVENGERS: DOOMSDAY/);
+  assert.match(msgs[0], /CINESNIPER: AVENGERS: DOOMSDAY/);
   assert.match(msgs[0], /Booking is now OPEN!/);
   assert.match(msgs[0], /https:\/\/starcineplex\.com\/shows\/d1\/seats/);
   assert.equal(jobOf("Avengers: Doomsday").status, "tickets_available");

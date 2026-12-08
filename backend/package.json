@@ -1,8 +1,8 @@
 {
-  "name": "movie-alert-backend",
+  "name": "cinesniper-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Monitors Star Cineplex for Avengers: Doomsday ticket availability and sends Telegram alerts.",
+  "description": "Monitors Star Cineplex ticket availability and sends Telegram alerts.",
   "type": "module",
   "main": "dist/index.js",
   "engines": {

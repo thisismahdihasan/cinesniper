@@ -11,7 +11,7 @@ if (!config.adminToken) log.warn("ADMIN_TOKEN is not set: dashboard controls are
 if (!telegramConfigured()) log.warn("Telegram is not configured: alerts will be recorded but not delivered.");
 
 const server = createServer().listen(config.port, () => {
-  log.info(`MovieAlert backend listening on :${config.port}`, {
+  log.info(`CineSniper backend listening on :${config.port}`, {
     movie: config.movieSlug,
     intervalSeconds: config.checkIntervalSeconds,
     playwright: config.playwrightEnabled,

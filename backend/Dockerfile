@@ -1,4 +1,4 @@
-# MovieAlert backend: Node 22 + headless Chromium (Playwright) + SQLite (node:sqlite)
+# CineSniper backend: Node 22 + headless Chromium (Playwright) + SQLite (node:sqlite)
 FROM node:22-bookworm-slim
 
 WORKDIR /app

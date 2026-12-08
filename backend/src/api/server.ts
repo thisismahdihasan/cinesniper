@@ -122,7 +122,7 @@ export function createServer() {
     }),
   );
 
-  app.get("/", (_req, res) => res.json({ service: "movie-alert-backend", docs: "/health, /api/state" }));
+  app.get("/", (_req, res) => res.json({ service: "cinesniper-backend", docs: "/health, /api/state" }));
 
   app.get("/health", (_req, res) => {
     try {
@@ -386,7 +386,7 @@ export function createServer() {
 
   app.post("/api/telegram/test", requireAdmin, async (_req, res) => {
     const n = activeWatchItems().length;
-    const r = await sendTelegram(`✅ <b>MovieAlert test</b>\nTelegram is connected. Watching ${n} film(s) on Star Cineplex.`);
+    const r = await sendTelegram(`✅ <b>CineSniper test</b>\nTelegram is connected. Watching ${n} film(s) on Star Cineplex.`);
     log.info("Telegram test message", { ok: r.ok, error: r.error });
     res.status(r.ok ? 200 : 502).json(r);
   });

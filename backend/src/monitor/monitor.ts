@@ -376,7 +376,7 @@ async function handlePageFindings(snap: Snapshot) {
     await notifySystem(
       "DATA_MISMATCH",
       `mismatch:${short(snap.movie.id + page.showtimeButtons.join("|"))}`,
-      `🎬 <b>MOVIE ALERT: ${esc(snap.movie.title.toUpperCase())}</b>\n🔵 Showtimes are visible on the official page but the data feed returned none. Please check:\n${esc(page.url)}`,
+      `🎬 <b>CINESNIPER: ${esc(snap.movie.title.toUpperCase())}</b>\n🔵 Showtimes are visible on the official page but the data feed returned none. Please check:\n${esc(page.url)}`,
     );
   }
 }

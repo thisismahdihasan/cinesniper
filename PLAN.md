@@ -3,7 +3,7 @@
 Tells you the moment Star Cineplex tickets go on sale. Later, holds your preferred seats and sends the payment link.
 
 ## Status
-- **Current phase:** 1 (not started)
+- **Current phase:** 2 (not started). Phase 1 is done except the live data check.
 - **Base code:** imported from `Prometheus2003/movie-alert`. It has no LICENSE file, so this repo stays **private**.
 - **Already works (in code):** watchlist, availability checks, Telegram alerts, dashboard
 - **Missing:** login, seat selection, seat hold
@@ -24,6 +24,7 @@ Tells you the moment Star Cineplex tickets go on sale. Later, holds your preferr
 - **Frontend:** Next.js 15, React 19, TypeScript, Tailwind 3, Framer Motion
 
 ## Working rules (AI agents must follow)
+0. Write plain, readable code a person can follow later: clear names, small functions, short comments, no clever tricks.
 1. One phase at a time.
 2. Before starting, explain in simple Bangla what will be done and which files change.
 3. Change nothing until the owner says so. **"Mahdi"** is the code word for making a change.

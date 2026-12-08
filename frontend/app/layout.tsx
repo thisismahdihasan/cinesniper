@@ -6,7 +6,7 @@ const display = Bebas_Neue({ subsets: ["latin"], weight: "400", variable: "--fon
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: "Movie Alert · Star Cineplex ticket monitor",
+  title: "CineSniper · Never Miss Your Perfect Seat",
   description: "Personal multi-movie ticket availability monitor for Star Cineplex Bangladesh.",
   robots: { index: false, follow: false },
 };

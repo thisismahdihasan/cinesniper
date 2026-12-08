@@ -1,4 +1,10 @@
-# 🎬 Movie Alert: Star Cineplex ticket monitor for any film
+<img src="frontend/public/logo.svg" alt="CineSniper logo" width="96">
+
+# CineSniper
+
+**Never Miss Your Perfect Seat.**
+
+A personal Star Cineplex ticket monitor. See [PLAN.md](PLAN.md) for the roadmap. Based on [movie-alert](https://github.com/Prometheus2003/movie-alert) by Prometheus2003.
 
 A personal monitor for **Star Cineplex Bangladesh** (https://starcineplex.com). Browse everything Star Cineplex lists or has coming up, add any films to **your watchlist** (even ones that aren't listed yet), and get a **Telegram message the moment tickets can be booked**. You also hear about new showtimes, dates and branches, and about new films Star Cineplex adds. A live dashboard shows what the official site currently publishes for every film you watch.
 
@@ -40,10 +46,10 @@ Every message names the film. Each watched film has its own switches (Watchlist 
 
 | Event | Per-movie switch | Message |
 |---|---|---|
-| You add a film | (always) | 🎬 *MOVIE ALERT: TITLE · Now monitoring this film* with its current status |
+| You add a film | (always) | 🎬 *CINESNIPER: TITLE · Now monitoring this film* with its current status |
 | A watched title appears on Star Cineplex | Movie listed | 👀 *…is on Star Cineplex* |
 | BD release date announced / changed | Release date | 📅 |
-| **Booking opens** | Booking opens | 🎬 **MOVIE ALERT: TITLE · Booking is now OPEN!** with cinema, date, showtime, seats, a 🎟️ BOOK NOW button and every bookable show by branch |
+| **Booking opens** | Booking opens | 🎬 **CINESNIPER: TITLE · Booking is now OPEN!** with cinema, date, showtime, seats, a 🎟️ BOOK NOW button and every bookable show by branch |
 | A date becomes bookable, seats come back | Tickets available | 📅 / 🟢 |
 | New showtimes added | New showtimes | 🆕 |
 | Another branch starts showing it | New branches | 🏢 |
