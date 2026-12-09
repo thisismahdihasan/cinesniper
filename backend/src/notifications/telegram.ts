@@ -9,7 +9,11 @@ export interface TelegramResult {
 export const telegramConfigured = () => Boolean(config.telegramBotToken && config.telegramChatId);
 
 /** Send one HTML-formatted message, optionally with a single URL button. */
-export async function sendTelegram(text: string, button?: { text: string; url: string }): Promise<TelegramResult> {
+export async function sendTelegram(
+  text: string,
+  button?: { text: string; url: string },
+  opts: { silent?: boolean } = {},
+): Promise<TelegramResult> {
   if (!telegramConfigured()) return { ok: false, error: "TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set" };
   const body: Record<string, unknown> = {
     chat_id: config.telegramChatId,
@@ -17,6 +21,8 @@ export async function sendTelegram(text: string, button?: { text: string; url: s
     parse_mode: "HTML",
     disable_web_page_preview: true,
   };
+  // A silent message shows up in the chat but the phone does not ring or buzz.
+  if (opts.silent) body.disable_notification = true;
   if (button) body.reply_markup = { inline_keyboard: [[{ text: button.text, url: button.url }]] };
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 15000);
@@ -46,10 +52,14 @@ export async function sendTelegram(text: string, button?: { text: string; url: s
 }
 
 /** Send with up to 3 attempts, honouring Telegram's retry_after on 429. */
-export async function sendTelegramWithRetry(text: string, button?: { text: string; url: string }): Promise<TelegramResult> {
+export async function sendTelegramWithRetry(
+  text: string,
+  button?: { text: string; url: string },
+  opts: { silent?: boolean } = {},
+): Promise<TelegramResult> {
   let last: TelegramResult = { ok: false, error: "not attempted" };
   for (let i = 0; i < 3; i++) {
-    last = await sendTelegram(text, button);
+    last = await sendTelegram(text, button, opts);
     if (last.ok) return last;
     if (/not set|chat not found|bot was blocked|Unauthorized|400/i.test(last.error ?? "")) return last; // won't fix itself
     await new Promise((r) => setTimeout(r, (last.retryAfterSec ?? 2 ** i) * 1000));

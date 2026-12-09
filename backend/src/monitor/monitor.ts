@@ -15,6 +15,7 @@ import { getDb, getSetting, nowIso, prune, setSetting } from "../database/db.js"
 import { diffSnapshots, summarize } from "./diff.js";
 import { log } from "../utils/logger.js";
 import { notifyEvent, notifySystem, retryFailed } from "../notifications/notifier.js";
+import { sendHeartbeatNow } from "../notifications/heartbeat.js";
 import { MonitorError, rateLimit } from "../sources/http.js";
 import { verifyMoviePage } from "../sources/pageVerifier.js";
 import { liveSource, type DataSource } from "../sources/starApi.js";
@@ -523,7 +524,9 @@ export function stopMonitoring() {
   log.info("Monitoring stopped");
 }
 
-/** Call once at boot: resumes monitoring if it was on before the restart, plus a watchdog. */
+let heartbeatTimer: NodeJS.Timeout | null = null;
+
+/** Call once at boot: resumes monitoring if it was on before the restart, plus a watchdog and the heartbeat. */
 export function bootScheduler() {
   const orphaned = getDb()
     .prepare(
@@ -545,10 +548,21 @@ export function bootScheduler() {
       scheduleNext(1000);
     }
   }, 60_000).unref();
+
+  // The silent "still alive" message. Only while monitoring is on, so silence also tells you it was stopped.
+  if (config.heartbeatMinutes > 0 && !heartbeatTimer) {
+    heartbeatTimer = setInterval(() => {
+      if (!isEnabled()) return;
+      sendHeartbeatNow().catch((err) => log.warn("Heartbeat crashed", { error: (err as Error).message }));
+    }, config.heartbeatMinutes * 60_000);
+    heartbeatTimer.unref();
+  }
 }
 
 export function shutdownScheduler() {
   if (rt.timer) clearTimeout(rt.timer);
+  if (heartbeatTimer) clearInterval(heartbeatTimer);
+  heartbeatTimer = null;
 }
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {

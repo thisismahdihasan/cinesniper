@@ -75,6 +75,17 @@ export async function notifyEvent(
   return queue(ev.type, ev.dedupeKey, msg, filteredOut ? "filtered" : undefined, ctx);
 }
 
+/**
+ * A message that is not saved in the database (the "still alive" heartbeat). Sent silently, one try only:
+ * if it fails we simply skip it, the next one comes in 15 minutes.
+ */
+export async function sendHeartbeat(text: string): Promise<boolean> {
+  if (!telegramEnabled() || !telegramConfigured()) return false;
+  const res = await sender(text, undefined, { silent: true });
+  if (!res.ok) log.warn("Heartbeat message failed", { error: res.error });
+  return res.ok;
+}
+
 /** System messages (errors, recovery, structure changes). */
 export async function notifySystem(type: string, dedupeKey: string, text: string): Promise<string | null> {
   return queue(type, dedupeKey, { text });

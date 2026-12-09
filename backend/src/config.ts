@@ -55,6 +55,8 @@ export const config = {
   checkIntervalSeconds: int("CHECK_INTERVAL_SECONDS", 120, 15),
   jitterSeconds: int("CHECK_JITTER_SECONDS", 10, 0),
   autostart: bool("MONITOR_AUTOSTART", true),
+  /** A silent "still alive" message every N minutes. 0 turns it off. */
+  heartbeatMinutes: int("HEARTBEAT_MINUTES", 15, 0),
   minManualCheckGapSeconds: int("MIN_MANUAL_CHECK_GAP_SECONDS", 20, 5),
   requestTimeoutMs: int("REQUEST_TIMEOUT_MS", 20000, 2000),
   requestRetries: int("REQUEST_RETRIES", 3, 1),
