@@ -38,9 +38,10 @@ export function filmLinesFor(title: string): { key: string; lines: string[] } | 
  * Pick the next line for a film. General lines plus the film's own lines are mixed together,
  * shuffled once, and handed out one by one, so the same line never comes twice in a row.
  */
-export function pickLine(title: string, random: () => number = Math.random): string {
+export function pickLine(title: string, random: () => number = Math.random, audience: "me" | "group" = "me"): string {
   const special = filmLinesFor(title);
-  const groupKey = special ? special.key : "general";
+  // Your chat and the friends' group each have their own shuffled bag, so neither one uses up the other's lines.
+  const groupKey = `${audience}:${special ? special.key : "general"}`;
   let bag = unused.get(groupKey);
   if (!bag || bag.length === 0) {
     bag = shuffle([...GENERAL_LINES, ...(special ? special.lines : [])], random);
@@ -98,9 +99,9 @@ export function watchedFilms(): HeartbeatFilm[] {
     }));
 }
 
-export function buildHeartbeat(films: HeartbeatFilm[], lastCheckAt: string | null, lastCheckOk: boolean, random: () => number = Math.random): string {
+export function buildHeartbeat(films: HeartbeatFilm[], lastCheckAt: string | null, lastCheckOk: boolean, random: () => number = Math.random, audience: "me" | "group" = "me"): string {
   const topic = films.length ? films[Math.floor(random() * films.length)] : null;
-  const joke = esc(pickLine(topic?.title ?? "সিনেমা", random));
+  const joke = esc(pickLine(topic?.title ?? "সিনেমা", random, audience));
   const facts = films.length
     ? films.map((f) => `🎬 ${esc(f.title)}: ${STATUS_TEXT[f.status] ?? f.status}`).join("\n")
     : "ওয়াচলিস্টে কোনো সিনেমা নেই";
@@ -121,6 +122,6 @@ export async function sendHeartbeatNow(): Promise<boolean> {
   const ok = last ? last.ok === 1 : true;
   const results = [await sendHeartbeat(buildHeartbeat(films, at, ok), "me")];
   const shared = films.filter((f) => f.shared);
-  if (shared.length) results.push(await sendHeartbeat(buildHeartbeat(shared, at, ok), "group"));
+  if (shared.length) results.push(await sendHeartbeat(buildHeartbeat(shared, at, ok, Math.random, "group"), "group"));
   return results.some(Boolean);
 }

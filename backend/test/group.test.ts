@@ -125,6 +125,20 @@ test("reminders for a private film stay out of the group, and stop if the film i
   cancelRepeats();
 });
 
+test("your chat and the group shuffle on their own: each sees every line once before any repeats", async () => {
+  const { pickLine } = await import("../src/notifications/heartbeat.js");
+  const { GENERAL_LINES } = await import("../src/notifications/lines/index.js");
+  resetHeartbeatLines();
+  const me: string[] = [];
+  const group: string[] = [];
+  for (let i = 0; i < GENERAL_LINES.length; i++) {
+    me.push(pickLine("Dune", Math.random, "me"));
+    group.push(pickLine("Dune", Math.random, "group")); // group draws in between, must not disturb your bag
+  }
+  assert.equal(new Set(me).size, GENERAL_LINES.length, "your chat saw every line once");
+  assert.equal(new Set(group).size, GENERAL_LINES.length, "the group saw every line once");
+});
+
 test("the heartbeat: you get every film, the group gets only the shared ones, both silently", async () => {
   resetHeartbeatLines();
   sent.length = 0;
