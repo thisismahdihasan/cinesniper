@@ -1,26 +1,18 @@
-# Render Blueprint for the monitoring backend.
-# Needs a paid instance (Starter or higher): free instances sleep and cannot attach a disk.
+# Render Blueprint for the monitoring backend (free instance).
+# A free instance has no disk and sleeps after 15 idle minutes:
+#   data is kept only after the Turso variables are added, and a pinger on /health keeps it awake.
+# Telegram, Turso and CORS_ORIGINS are added later in the Render dashboard.
 services:
   - type: web
     name: cinesniper-backend
     runtime: docker
     rootDir: backend
     dockerfilePath: ./Dockerfile
-    plan: starter
+    plan: free
+    region: singapore
     healthCheckPath: /health
-    numInstances: 1
-    disk:
-      name: movie-alert-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
-      - key: DATABASE_PATH
-        value: /data/movie-alert.db
       - key: ADMIN_TOKEN
         generateValue: true
-      - key: TELEGRAM_BOT_TOKEN
-        sync: false
-      - key: TELEGRAM_CHAT_ID
-        sync: false
-      - key: CORS_ORIGINS
-        sync: false
+      - key: PLAYWRIGHT_ENABLED
+        value: "false"
