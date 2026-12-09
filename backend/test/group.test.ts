@@ -61,7 +61,9 @@ const shared = store.addWatch({ title: "Avengers: Doomsday" }).item;
 const priv = store.addWatch({ title: "Secret Film" }).item;
 store.setPrefs(priv.id, { ...store.getPrefs(priv.id), shareWithGroup: false });
 
-test("a new film is shared with the group by default, and the switch is remembered per film", () => {
+test("a new film is NOT shared with the group by default, and the switch is remembered per film", () => {
+  assert.equal(store.getPrefs(shared.id).shareWithGroup, false, "default is off");
+  store.setPrefs(shared.id, { ...store.getPrefs(shared.id), shareWithGroup: true });
   assert.equal(store.getPrefs(shared.id).shareWithGroup, true);
   assert.equal(store.getPrefs(priv.id).shareWithGroup, false);
   // the API-style input is accepted and cleaned
@@ -69,9 +71,9 @@ test("a new film is shared with the group by default, and the switch is remember
   assert.equal(cleaned.shareWithGroup, true);
   assert.equal(cleaned.enabled, true);
   // turning the default off makes films that have no choice yet private
-  setSetting("defaultPrefs", { ...store.getDefaultPrefs(), shareWithGroup: false });
-  assert.equal(store.getPrefs(999).shareWithGroup, false);
   setSetting("defaultPrefs", { ...store.getDefaultPrefs(), shareWithGroup: true });
+  assert.equal(store.getPrefs(999).shareWithGroup, true);
+  setSetting("defaultPrefs", { ...store.getDefaultPrefs(), shareWithGroup: false });
 });
 
 test("your chat gets every film; the group gets only the films that are switched on", async () => {

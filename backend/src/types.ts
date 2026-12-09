@@ -133,7 +133,7 @@ export const DEFAULT_PREFS: NotificationPrefs = {
   onNewShowtimes: true,
   onNewBranches: true,
   onAvailabilityChange: false,
-  shareWithGroup: true,
+  shareWithGroup: false,
 };
 
 /** Which preference switch controls each event type. */
