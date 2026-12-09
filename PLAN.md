@@ -4,14 +4,16 @@ Tells you the moment Star Cineplex tickets go on sale. Later, holds your preferr
 
 ## Status
 - **New chat? Read `docs/HANDOFF.md` first.**
-- **Current phase:** 2 (in progress). Phase 1 is done except the live data check.
-- **Turso code:** done (9 Dec 2026), uses `libsql`. Local file mode tested. **Sync with a real Turso database is not tested yet**, nor is a real Docker build.
-- **Next:** deploy to Render, check live data, then add the Turso variables.
+- **Current phase:** 2 is done (9 Dec 2026). Next: Phase 3, or the Vercel dashboard.
+- **Live on Render free** (Singapore), Docker build works. Telegram alerts work. UptimeRobot pings `/health` every 5 minutes.
+- **Turso works** (`libsql`): the watchlist survived restarts on 9 Dec 2026. The Docker image needed `ca-certificates` for it.
+- **Live data from `api.kichole.com` verified** on 9 Dec 2026: Avengers: Doomsday listed, Coming Soon, no showtimes yet.
+- **Not done:** Vercel dashboard, Playwright page check (off on Render).
 - **Base code:** imported from `Prometheus2003/movie-alert`. It has no LICENSE file, so this repo stays **private**.
 - **Already works (in code):** watchlist, availability checks, Telegram alerts, dashboard
 - **Missing:** login, seat selection, seat hold
 - **Checked on 8 Dec 2026** (temporary copy): backend tests 25/25 pass, type check passes on both sides. The `postcss` audit issue found then is fixed.
-- **Not verified yet:** live data from Star Cineplex, Playwright page check
+- **Not verified yet:** Playwright page check
 
 ## Decisions
 - Personal tool. No sign-up, no multi-user.
@@ -55,7 +57,7 @@ Tells you the moment Star Cineplex tickets go on sale. Later, holds your preferr
 **Goal:** 24/7 monitoring with alerts on your phone. Mostly setup.
 - Create a Telegram bot with BotFather, get the chat id
 - Set `ADMIN_TOKEN`, bot token and chat id in `.env`
-- Move the database to Turso (`libsql`), keep the local file as fallback (code done, account setup left)
+- Move the database to Turso (`libsql`), keep the local file as fallback (done)
 - Host the backend on Render free, with a pinger on `/health`; frontend on Vercel
 - Add movies and branches from the dashboard
 
