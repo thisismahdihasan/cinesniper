@@ -26,7 +26,7 @@ Object.assign(process.env, {
 const { getDb, setSetting } = await import("../src/database/db.js");
 const store = await import("../src/database/store.js");
 const { setSender, notifyEvent, notifySystem, setRepeatGapMs, cancelRepeats } = await import("../src/notifications/notifier.js");
-const { sendHeartbeatNow, resetHeartbeatLines } = await import("../src/notifications/heartbeat.js");
+const { sendHeartbeatNow, resetHeartbeatLines, buildHeartbeat } = await import("../src/notifications/heartbeat.js");
 type ChangeEvent = import("../src/types.js").ChangeEvent;
 type ShowInfo = import("../src/types.js").ShowInfo;
 
@@ -137,6 +137,12 @@ test("your chat and the group shuffle on their own: each sees every line once be
   }
   assert.equal(new Set(me).size, GENERAL_LINES.length, "your chat saw every line once");
   assert.equal(new Set(group).size, GENERAL_LINES.length, "the group saw every line once");
+});
+
+test("a failed last check shows a warning in your chat but not in the group", () => {
+  const films = [{ title: "Avengers: Doomsday", status: "monitoring" as const, shared: true }];
+  assert.match(buildHeartbeat(films, "2026-12-09T09:04:17.000Z", false, () => 0.5, "me"), /ব্যর্থ/);
+  assert.ok(!buildHeartbeat(films, "2026-12-09T09:04:17.000Z", false, () => 0.5, "group").includes("ব্যর্থ"));
 });
 
 test("the heartbeat: you get every film, the group gets only the shared ones, both silently", async () => {

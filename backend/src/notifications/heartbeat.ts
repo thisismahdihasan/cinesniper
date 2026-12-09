@@ -105,7 +105,8 @@ export function buildHeartbeat(films: HeartbeatFilm[], lastCheckAt: string | nul
   const facts = films.length
     ? films.map((f) => `🎬 ${esc(f.title)}: ${STATUS_TEXT[f.status] ?? f.status}`).join("\n")
     : "ওয়াচলিস্টে কোনো সিনেমা নেই";
-  const problem = lastCheckOk ? "" : "\n⚠️ শেষ চেকটা ব্যর্থ হয়েছে, বট আবার চেষ্টা করছে";
+  // The "last check failed" warning is for you only. Friends in the group do not need to see it.
+  const problem = lastCheckOk || audience === "group" ? "" : "\n⚠️ শেষ চেকটা ব্যর্থ হয়েছে, বট আবার চেষ্টা করছে";
   return `${joke}\n\n${facts}\n🕒 শেষ চেক: ${clock(lastCheckAt)}${problem}`;
 }
 
