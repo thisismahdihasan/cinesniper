@@ -4,7 +4,9 @@ Tells you the moment Star Cineplex tickets go on sale. Later, holds your preferr
 
 ## Status
 - **New chat? Read `docs/HANDOFF.md` first.**
-- **Current phase:** 2 (not started). Phase 1 is done except the live data check.
+- **Current phase:** 2 (in progress). Phase 1 is done except the live data check.
+- **Turso code:** done (9 Dec 2026), uses `libsql`. Local file mode tested. **Sync with a real Turso database is not tested yet**, nor is a real Docker build.
+- **Next:** deploy to Render, check live data, then add the Turso variables.
 - **Base code:** imported from `Prometheus2003/movie-alert`. It has no LICENSE file, so this repo stays **private**.
 - **Already works (in code):** watchlist, availability checks, Telegram alerts, dashboard
 - **Missing:** login, seat selection, seat hold
@@ -22,7 +24,7 @@ Tells you the moment Star Cineplex tickets go on sale. Later, holds your preferr
 - Friends may get alerts through a Telegram group, nothing more.
 
 ## Stack
-- **Backend:** Node.js 22, TypeScript, Express, SQLite (`node:sqlite`), Playwright, Telegram Bot API
+- **Backend:** Node.js 22, TypeScript, Express, SQLite (`libsql`, Turso optional), Playwright, Telegram Bot API
 - **Frontend:** Next.js 15, React 19, TypeScript, Tailwind 3, Framer Motion
 
 ## Working rules (AI agents must follow)
@@ -53,7 +55,7 @@ Tells you the moment Star Cineplex tickets go on sale. Later, holds your preferr
 **Goal:** 24/7 monitoring with alerts on your phone. Mostly setup.
 - Create a Telegram bot with BotFather, get the chat id
 - Set `ADMIN_TOKEN`, bot token and chat id in `.env`
-- Move the database to Turso (`libsql`), keep the local file as fallback
+- Move the database to Turso (`libsql`), keep the local file as fallback (code done, account setup left)
 - Host the backend on Render free, with a pinger on `/health`; frontend on Vercel
 - Add movies and branches from the dashboard
 

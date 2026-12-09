@@ -1,21 +1,80 @@
-import { DatabaseSync } from "node:sqlite";
+import Database from "libsql";
 import fs from "node:fs";
 import path from "node:path";
 import { config } from "../config.js";
 
-export type Db = DatabaseSync;
 export const nowIso = () => new Date().toISOString();
 
-let db: DatabaseSync | null = null;
+/** The few database calls this app uses. */
+export interface Db {
+  exec(sql: string): void;
+  prepare(sql: string): {
+    run(...params: unknown[]): { changes: number; lastInsertRowid: number | bigint };
+    get(...params: unknown[]): unknown;
+    all(...params: unknown[]): unknown[];
+  };
+  close(): void;
+}
 
-export function getDb(): DatabaseSync {
+/**
+ * Wraps libsql to fix two of its quirks:
+ * 1. a single `null` parameter throws, so parameters are always passed as one array;
+ * 2. `get()` adds a `_metadata` field to the row, so it is removed.
+ */
+function wrap(raw: InstanceType<typeof Database>): Db {
+  return {
+    exec: (sql) => void raw.exec(sql),
+    close: () => void raw.close(),
+    prepare(sql) {
+      const statement = raw.prepare(sql);
+      return {
+        run: (...params) => statement.run(params),
+        get(...params) {
+          const row = statement.get(params) as Record<string, unknown> | undefined;
+          if (row) delete row._metadata;
+          return row;
+        },
+        all: (...params) => statement.all(params),
+      };
+    },
+  };
+}
+
+let db: Db | null = null;
+
+export function getDb(): Db {
   if (db) return db;
-  const file = config.databasePath;
-  if (file !== ":memory:") fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
-  db = new DatabaseSync(file);
-  db.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;");
-  migrate(db);
+  const opened = config.tursoUrl ? openTurso() : openLocalFile();
+  migrate(opened);
+  db = opened;
   return db;
+}
+
+function makeFolderFor(file: string) {
+  if (file !== ":memory:") fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
+}
+
+function openLocalFile(): Db {
+  const file = config.databasePath;
+  makeFolderFor(file);
+  const local = wrap(new Database(file));
+  local.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;");
+  return local;
+}
+
+/**
+ * Turso: reads come from a local copy, writes go to the cloud database.
+ * The copy uses its own file name, so an existing local database is left alone.
+ */
+function openTurso(): Db {
+  const file = `${config.databasePath}.turso`;
+  makeFolderFor(file);
+  const options = { syncUrl: config.tursoUrl, authToken: config.tursoToken };
+  const raw = new Database(file, options as ConstructorParameters<typeof Database>[1]);
+  raw.sync(); // download the cloud data before anything reads it
+  const replica = wrap(raw);
+  replica.exec("PRAGMA foreign_keys = ON;");
+  return replica;
 }
 
 /** Close the connection (graceful shutdown, or simulating a restart in tests). */
@@ -27,13 +86,13 @@ export function closeDb() {
 }
 
 /** For tests: use a fresh in-memory database. */
-export function useMemoryDb(): DatabaseSync {
-  db = new DatabaseSync(":memory:");
+export function useMemoryDb(): Db {
+  db = wrap(new Database(":memory:"));
   migrate(db);
   return db;
 }
 
-function migrate(d: DatabaseSync) {
+function migrate(d: Db) {
   migrateV1(d);
   d.exec("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)");
   const applied = new Set(
@@ -56,7 +115,7 @@ function migrate(d: DatabaseSync) {
 /** Normalised title used to match a watchlist entry to a catalogue film ("Avengers: Doomsday" → "avengersdoomsday"). */
 export const matchKey = (title: string) => title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9ঀ-৿]+/g, "");
 
-const MIGRATIONS: [number, (d: DatabaseSync) => void][] = [
+const MIGRATIONS: [number, (d: Db) => void][] = [
   [
     2,
     (d) => {
@@ -203,7 +262,7 @@ const MIGRATIONS: [number, (d: DatabaseSync) => void][] = [
  * Carry the original single-movie (Avengers: Doomsday) monitor into the watchlist:
  * its film record, last snapshot (so nothing is re-alerted), notifications and change history.
  */
-function backfillLegacy(d: DatabaseSync) {
+function backfillLegacy(d: Db) {
   const now = nowIso();
   const snapRow = d.prepare("SELECT data FROM snapshots ORDER BY id DESC LIMIT 1").get() as { data: string } | undefined;
   const snap = snapRow ? (JSON.parse(snapRow.data) as { movie: Record<string, unknown> | null; shows: unknown[] }) : null;
@@ -244,7 +303,7 @@ function backfillLegacy(d: DatabaseSync) {
   }
 }
 
-function migrateV1(d: DatabaseSync) {
+function migrateV1(d: Db) {
   d.exec(`
     CREATE TABLE IF NOT EXISTS settings (
       key TEXT PRIMARY KEY,

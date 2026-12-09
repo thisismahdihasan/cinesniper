@@ -26,6 +26,9 @@ export const config = {
     .map((s) => s.trim())
     .filter(Boolean),
   databasePath: str("DATABASE_PATH", "./data/movie-alert.db"),
+  /** Turso cloud database. Leave empty to use only the local file above. */
+  tursoUrl: str("TURSO_DATABASE_URL"),
+  tursoToken: str("TURSO_AUTH_TOKEN"),
 
   // Data source
   siteUrl: str("STAR_SITE_URL", "https://starcineplex.com").replace(/\/+$/, ""),
