@@ -14,7 +14,7 @@ import { config } from "../config.js";
 import { getDb, getSetting, nowIso, prune, setSetting } from "../database/db.js";
 import { diffSnapshots, summarize } from "./diff.js";
 import { log } from "../utils/logger.js";
-import { notifyEvent, notifySystem, retryFailed } from "../notifications/notifier.js";
+import { notifyEvent, notifySystem, retryFailed, cancelRepeats } from "../notifications/notifier.js";
 import { sendHeartbeatNow } from "../notifications/heartbeat.js";
 import { MonitorError, rateLimit } from "../sources/http.js";
 import { verifyMoviePage } from "../sources/pageVerifier.js";
@@ -563,6 +563,7 @@ export function shutdownScheduler() {
   if (rt.timer) clearTimeout(rt.timer);
   if (heartbeatTimer) clearInterval(heartbeatTimer);
   heartbeatTimer = null;
+  cancelRepeats();
 }
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {

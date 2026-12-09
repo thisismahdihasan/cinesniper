@@ -1,6 +1,6 @@
 /** Data access for the multi-movie model: movies, watchlist, preferences, jobs, availability history. */
 import { config } from "../config.js";
-import { getDb, getSetting, matchKey, nowIso } from "./db.js";
+import { getDb, getSetting, matchKey, nowIso, setSetting } from "./db.js";
 import { DEFAULT_PREFS, type JobStatus, type MovieInfo, type NotificationPrefs, type ShowInfo, type Snapshot } from "../types.js";
 
 // ---------------- movies ----------------
@@ -303,6 +303,12 @@ const PREF_COLS: [keyof NotificationPrefs, string][] = [
 ];
 const prefsToCols = (p: NotificationPrefs) => PREF_COLS.map(([k]) => (p[k] ? 1 : 0));
 
+/**
+ * "Tell the group" is kept in the settings table as { "<watch id>": true/false }, not in a new column,
+ * so the database structure does not change. A film not in the list follows the default.
+ */
+const groupShareMap = () => getSetting<Record<string, boolean>>("groupShare", {});
+
 export function getDefaultPrefs(): NotificationPrefs {
   return { ...DEFAULT_PREFS, ...getSetting<Partial<NotificationPrefs>>("defaultPrefs", {}) };
 }
@@ -313,14 +319,17 @@ export function sanitizePrefs(input: unknown, base: NotificationPrefs): Notifica
       const v = (input as Record<string, unknown>)[k];
       if (typeof v === "boolean") out[k] = v;
     }
+    const share = (input as Record<string, unknown>).shareWithGroup;
+    if (typeof share === "boolean") out.shareWithGroup = share;
   }
   return out;
 }
 
 export function getPrefs(watchId: number): NotificationPrefs {
   const r = getDb().prepare("SELECT * FROM notification_preferences WHERE watch_id = ?").get(watchId) as Record<string, number> | undefined;
-  if (!r) return getDefaultPrefs();
-  return Object.fromEntries(PREF_COLS.map(([k, c]) => [k, Boolean(r[c])])) as unknown as NotificationPrefs;
+  const shareWithGroup = groupShareMap()[String(watchId)] ?? getDefaultPrefs().shareWithGroup;
+  if (!r) return { ...getDefaultPrefs(), shareWithGroup };
+  return { ...(Object.fromEntries(PREF_COLS.map(([k, c]) => [k, Boolean(r[c])])) as unknown as NotificationPrefs), shareWithGroup };
 }
 export function setPrefs(watchId: number, prefs: NotificationPrefs) {
   getDb()
@@ -330,6 +339,9 @@ export function setPrefs(watchId: number, prefs: NotificationPrefs) {
        ON CONFLICT(watch_id) DO UPDATE SET ${PREF_COLS.map(([, c]) => `${c} = excluded.${c}`).join(", ")}, updated_at = excluded.updated_at`,
     )
     .run(watchId, ...prefsToCols(prefs), nowIso());
+  if (prefs.shareWithGroup !== getPrefs(watchId).shareWithGroup) {
+    setSetting("groupShare", { ...groupShareMap(), [String(watchId)]: prefs.shareWithGroup });
+  }
 }
 
 // ---------------- jobs ----------------

@@ -70,6 +70,11 @@ export const config = {
   telegramBotToken: str("TELEGRAM_BOT_TOKEN"),
   telegramChatId: str("TELEGRAM_CHAT_ID"),
   telegramEnabledDefault: bool("TELEGRAM_ENABLED", true),
+  /** Optional friends' group. Films marked "tell the group" are sent here too. Your own chat (above) always gets everything. */
+  telegramGroupChatId: str("TELEGRAM_GROUP_CHAT_ID"),
+  /** The "booking open" alert is sent this many times in total, this many seconds apart. */
+  bookingAlertRepeats: int("BOOKING_ALERT_REPEATS", 5, 1),
+  bookingAlertGapSeconds: int("BOOKING_ALERT_GAP_SECONDS", 30, 1),
 
   userAgent: str(
     "HTTP_USER_AGENT",

@@ -120,6 +120,8 @@ export interface NotificationPrefs {
   onNewShowtimes: boolean;
   onNewBranches: boolean;
   onAvailabilityChange: boolean;
+  /** Also send this film's alerts to the friends' group (your own chat always gets them). */
+  shareWithGroup: boolean;
 }
 
 export const DEFAULT_PREFS: NotificationPrefs = {
@@ -131,6 +133,7 @@ export const DEFAULT_PREFS: NotificationPrefs = {
   onNewShowtimes: true,
   onNewBranches: true,
   onAvailabilityChange: false,
+  shareWithGroup: true,
 };
 
 /** Which preference switch controls each event type. */

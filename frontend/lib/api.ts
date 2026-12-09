@@ -57,8 +57,10 @@ export interface NotificationPrefs {
   onNewShowtimes: boolean;
   onNewBranches: boolean;
   onAvailabilityChange: boolean;
+  /** Also send this film's alerts to the friends' group. Your own chat always gets everything. */
+  shareWithGroup: boolean;
 }
-export const PREF_LABELS: { key: Exclude<keyof NotificationPrefs, "enabled">; label: string; hint: string }[] = [
+export const PREF_LABELS: { key: Exclude<keyof NotificationPrefs, "enabled" | "shareWithGroup">; label: string; hint: string }[] = [
   { key: "onListed", label: "Movie listed", hint: "Appears on (or leaves) Star Cineplex" },
   { key: "onReleaseDate", label: "Release date", hint: "Release date announced or changed" },
   { key: "onBookingOpen", label: "Booking opens", hint: "Advance booking goes live" },

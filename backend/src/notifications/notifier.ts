@@ -1,7 +1,8 @@
 import { getDb, getSetting, nowIso } from "../database/db.js";
 import { renderEvent, type RenderedMessage } from "./format.js";
 import { log } from "../utils/logger.js";
-import { sendTelegramWithRetry, telegramConfigured } from "./telegram.js";
+import { sendTelegramWithRetry, telegramConfigured, groupConfigured } from "./telegram.js";
+import { getPrefs, getWatch } from "../database/store.js";
 import { config } from "../config.js";
 import type { ChangeEvent, MovieInfo, PageVerification, ShowInfo } from "../types.js";
 
@@ -79,10 +80,11 @@ export async function notifyEvent(
  * A message that is not saved in the database (the "still alive" heartbeat). Sent silently, one try only:
  * if it fails we simply skip it, the next one comes in 15 minutes.
  */
-export async function sendHeartbeat(text: string): Promise<boolean> {
-  if (!telegramEnabled() || !telegramConfigured()) return false;
-  const res = await sender(text, undefined, { silent: true });
-  if (!res.ok) log.warn("Heartbeat message failed", { error: res.error });
+export async function sendHeartbeat(text: string, to: "me" | "group" = "me"): Promise<boolean> {
+  if (!telegramEnabled()) return false;
+  if (to === "group" ? !groupConfigured() : !telegramConfigured()) return false;
+  const res = await sender(text, undefined, { silent: true, chatId: to === "group" ? config.telegramGroupChatId : undefined });
+  if (!res.ok) log.warn(`Heartbeat message to ${to} failed`, { error: res.error });
   return res.ok;
 }
 
@@ -127,8 +129,77 @@ async function queue(
     return null;
   }
   log.info(`Notification queued: ${type}`, { dedupeKey, status });
-  if (status === "pending") await deliver(Number(res.lastInsertRowid));
+  if (status === "pending") {
+    const id = Number(res.lastInsertRowid);
+    await deliver(id);
+    if (type === "BOOKING_OPEN") startRepeats(id);
+  }
   return status;
+}
+
+// ---------- friends' group ----------
+
+/** Notifications already copied to the group, so a retry of your own message does not post a second copy. */
+const groupSent = new Set<number>();
+
+/** Does this film's alert also go to the group? Only films linked to a watchlist entry, and only if its switch is on. */
+function wantsGroup(watchId: number | null): boolean {
+  if (!groupConfigured() || watchId == null) return false;
+  return getPrefs(watchId).shareWithGroup;
+}
+
+/** Send to the group. Your own chat is the one that counts, so a failure here is only logged. */
+async function sendToGroup(text: string, button?: { text: string; url: string }): Promise<boolean> {
+  const opts = { chatId: config.telegramGroupChatId };
+  let r = await sender(text, button, opts);
+  if (!r.ok && /parse entities|can't parse/i.test(r.error ?? "")) r = await sender(text.replace(/<[^>]+>/g, ""), button, opts);
+  if (!r.ok) log.warn("Telegram group copy failed", { error: r.error });
+  return r.ok;
+}
+
+// ---------- repeating the "booking open" alert ----------
+
+let repeatGapMs = config.bookingAlertGapSeconds * 1000;
+const repeatTimers = new Set<NodeJS.Timeout>();
+/** Tests make the gap short. */
+export function setRepeatGapMs(ms: number) {
+  repeatGapMs = ms;
+}
+/** Stop any repeats still waiting (server shutdown, tests). */
+export function cancelRepeats() {
+  for (const t of repeatTimers) clearTimeout(t);
+  repeatTimers.clear();
+}
+
+/**
+ * The first "booking open" alert was sent. Send it again (BOOKING_ALERT_REPEATS times in total) every
+ * BOOKING_ALERT_GAP_SECONDS, so one missed notification does not cost you the tickets. Only this alert repeats.
+ * The repeats are kept in memory: a server restart in these few minutes just ends them, nothing is sent twice.
+ */
+function startRepeats(id: number) {
+  const row = getDb().prepare("SELECT text, button_url, button_text, watch_id, status FROM notifications WHERE id = ?").get(id) as
+    | { text: string; button_url: string | null; button_text: string | null; watch_id: number | null; status: string }
+    | undefined;
+  if (!row || row.status !== "sent") return;
+  const button = row.button_url ? { text: row.button_text ?? "Open", url: row.button_url } : undefined;
+  const total = config.bookingAlertRepeats;
+  for (let n = 2; n <= total; n++) {
+    const timer = setTimeout(async () => {
+      repeatTimers.delete(timer);
+      try {
+        // Stop if you switched Telegram off, or paused or removed the film in the meantime.
+        const watch = row.watch_id == null ? null : getWatch(row.watch_id);
+        if (!telegramEnabled() || (row.watch_id != null && (!watch || watch.removed_at || watch.paused))) return;
+        const text = `🔁 <b>Reminder ${n} of ${total}</b>\n${row.text}`;
+        if (telegramConfigured()) await sender(text, button);
+        if (wantsGroup(row.watch_id)) await sendToGroup(text, button);
+      } catch (err) {
+        log.warn("Booking-open reminder failed", { error: (err as Error).message });
+      }
+    }, repeatGapMs * (n - 1));
+    timer.unref();
+    repeatTimers.add(timer);
+  }
 }
 
 interface NotificationRow {
@@ -138,11 +209,12 @@ interface NotificationRow {
   button_url: string | null;
   button_text: string | null;
   attempts: number;
+  watch_id: number | null;
 }
 
 async function deliver(id: number) {
   const db = getDb();
-  const row = db.prepare("SELECT id, type, text, button_url, button_text, attempts FROM notifications WHERE id = ?").get(id) as
+  const row = db.prepare("SELECT id, type, text, button_url, button_text, attempts, watch_id FROM notifications WHERE id = ?").get(id) as
     | NotificationRow
     | undefined;
   if (!row) return;
@@ -169,6 +241,7 @@ async function deliver(id: number) {
     db.prepare("UPDATE notifications SET status = 'failed', attempts = attempts + 1, last_error = ? WHERE id = ?").run(r.error ?? "unknown", id);
     log.error(`Telegram send failed: ${row.type}`, { id, error: r.error });
   }
+  if (!groupSent.has(id) && wantsGroup(row.watch_id) && (await sendToGroup(row.text, button))) groupSent.add(id);
 }
 
 /** Retry notifications that failed earlier (e.g. Telegram outage), up to 6 attempts within 6 hours. */

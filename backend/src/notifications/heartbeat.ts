@@ -5,7 +5,7 @@
  * If this message stops coming, the bot is down or asleep. Nothing here writes to the database.
  */
 import { getDb, matchKey } from "../database/db.js";
-import { activeWatchItems, getJob, findListedMatch } from "../database/store.js";
+import { activeWatchItems, getJob, findListedMatch, getPrefs } from "../database/store.js";
 import { config } from "../config.js";
 import { esc } from "./telegram.js";
 import { sendHeartbeat } from "./notifier.js";
@@ -83,6 +83,8 @@ function clock(iso: string | null): string {
 export interface HeartbeatFilm {
   title: string;
   status: JobStatus;
+  /** Also shown to the friends' group. */
+  shared?: boolean;
 }
 
 /** The films being watched right now (paused or removed ones are left out). */
@@ -92,6 +94,7 @@ export function watchedFilms(): HeartbeatFilm[] {
     .map((w) => ({
       title: findListedMatch(w)?.title ?? w.requested_title,
       status: getJob(w.id).status,
+      shared: getPrefs(w.id).shareWithGroup,
     }));
 }
 
@@ -105,11 +108,19 @@ export function buildHeartbeat(films: HeartbeatFilm[], lastCheckAt: string | nul
   return `${joke}\n\n${facts}\n🕒 শেষ চেক: ${clock(lastCheckAt)}${problem}`;
 }
 
-/** Build and send one heartbeat. Returns true if Telegram accepted it. */
+/**
+ * Build and send the heartbeat: to your own chat with every film, and to the friends' group
+ * (if there is one) with only the films marked "tell the group". Returns true if Telegram accepted any.
+ */
 export async function sendHeartbeatNow(): Promise<boolean> {
   const last = getDb().prepare("SELECT finished_at, ok FROM checks WHERE finished_at IS NOT NULL ORDER BY id DESC LIMIT 1").get() as
     | { finished_at: string; ok: number }
     | undefined;
-  const text = buildHeartbeat(watchedFilms(), last?.finished_at ?? null, last ? last.ok === 1 : true);
-  return sendHeartbeat(text);
+  const films = watchedFilms();
+  const at = last?.finished_at ?? null;
+  const ok = last ? last.ok === 1 : true;
+  const results = [await sendHeartbeat(buildHeartbeat(films, at, ok), "me")];
+  const shared = films.filter((f) => f.shared);
+  if (shared.length) results.push(await sendHeartbeat(buildHeartbeat(shared, at, ok), "group"));
+  return results.some(Boolean);
 }

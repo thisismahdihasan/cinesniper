@@ -7,16 +7,24 @@ export interface TelegramResult {
 }
 
 export const telegramConfigured = () => Boolean(config.telegramBotToken && config.telegramChatId);
+export const groupConfigured = () => Boolean(config.telegramBotToken && config.telegramGroupChatId);
+
+/** silent: no sound on the phone. chatId: send to this chat instead of your own (used for the friends' group). */
+export interface SendOptions {
+  silent?: boolean;
+  chatId?: string;
+}
 
 /** Send one HTML-formatted message, optionally with a single URL button. */
 export async function sendTelegram(
   text: string,
   button?: { text: string; url: string },
-  opts: { silent?: boolean } = {},
+  opts: SendOptions = {},
 ): Promise<TelegramResult> {
-  if (!telegramConfigured()) return { ok: false, error: "TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set" };
+  const chatId = opts.chatId ?? config.telegramChatId;
+  if (!config.telegramBotToken || !chatId) return { ok: false, error: "TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set" };
   const body: Record<string, unknown> = {
-    chat_id: config.telegramChatId,
+    chat_id: chatId,
     text,
     parse_mode: "HTML",
     disable_web_page_preview: true,
@@ -55,7 +63,7 @@ export async function sendTelegram(
 export async function sendTelegramWithRetry(
   text: string,
   button?: { text: string; url: string },
-  opts: { silent?: boolean } = {},
+  opts: SendOptions = {},
 ): Promise<TelegramResult> {
   let last: TelegramResult = { ok: false, error: "not attempted" };
   for (let i = 0; i < 3; i++) {
