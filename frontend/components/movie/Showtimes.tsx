@@ -46,13 +46,13 @@ export function Showtimes({
   const venuesWithShows = new Set(shows.map((s) => s.venueId));
 
   return (
-    <section className="card p-5 sm:p-6">
+    <section className="card p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <div className="label">Verified on starcineplex.com</div>
           <h2 className="card-title">Dates &amp; Showtimes</h2>
         </div>
-        <a href={movieUrl} target="_blank" rel="noreferrer" className="btn-ghost text-xs">
+        <a href={movieUrl} target="_blank" rel="noreferrer" className="btn-ghost sm:text-xs">
           Official movie page ↗
         </a>
       </div>
@@ -93,11 +93,11 @@ export function Showtimes({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="rounded-xl border border-line bg-black/20 p-4"
+                  className="min-w-0 rounded-xl border border-line bg-black/20 p-3 sm:p-4"
                 >
                   <div className="mb-3 flex items-center justify-between gap-2">
-                    <div className="font-semibold text-zinc-100">🏢 {list[0].venueName}</div>
-                    <div className="text-xs text-zinc-500">{list.length} show(s)</div>
+                    <div className="min-w-0 break-words font-semibold text-zinc-100">🏢 {list[0].venueName}</div>
+                    <div className="shrink-0 text-xs text-zinc-500">{list.length} show(s)</div>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {list.map((s) => {
@@ -105,12 +105,12 @@ export function Showtimes({
                       const inner = (
                         <>
                           <span className="font-semibold">{fmtTime(s.time)}</span>
-                          {s.format && <span className="rounded bg-white/10 px-1 text-[10px]">{s.format}</span>}
-                          {s.hallName && <span className="text-[11px] text-zinc-400">{s.hallName}</span>}
-                          <span className="text-[11px] text-zinc-400">
+                          {s.format && <span className="rounded bg-white/10 px-1 text-xs">{s.format}</span>}
+                          {s.hallName && <span className="text-xs text-zinc-400">{s.hallName}</span>}
+                          <span className="text-xs text-zinc-400">
                             {s.bookable ? `${s.availableSeats ?? "?"} seats` : s.availableSeats === 0 ? "Sold out" : s.status}
                           </span>
-                          {s.minPriceBdt ? <span className="text-[11px] text-zinc-500">৳{s.minPriceBdt}+</span> : null}
+                          {s.minPriceBdt ? <span className="text-xs text-zinc-500">৳{s.minPriceBdt}+</span> : null}
                           {pref && <span title="Matches your preferences">⭐</span>}
                         </>
                       );
@@ -120,7 +120,7 @@ export function Showtimes({
                           href={s.bookingUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="chip border-emerald-400/40 bg-emerald-400/10 text-emerald-100 hover:bg-emerald-400/20"
+                          className="chip flex-wrap border-emerald-400/40 bg-emerald-400/10 text-emerald-100 hover:bg-emerald-400/20"
                         >
                           {inner} <span aria-hidden>↗</span>
                         </a>
@@ -145,8 +145,8 @@ export function Showtimes({
             {branches.map((b) => (
               <div key={b.id} className="flex items-start gap-2 rounded-lg border border-line bg-white/[0.02] px-3 py-2 text-sm">
                 <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${venuesWithShows.has(b.id) ? "bg-emerald-400" : "bg-zinc-600"}`} />
-                <div>
-                  <div className="text-zinc-200">{b.name}</div>
+                <div className="min-w-0">
+                  <div className="break-words text-zinc-200">{b.name}</div>
                   <div className="text-xs text-zinc-500">{venuesWithShows.has(b.id) ? "Has showtimes" : "No shows yet"}</div>
                 </div>
               </div>

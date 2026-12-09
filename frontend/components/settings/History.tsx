@@ -50,7 +50,7 @@ export function History({ token, authRequired, refreshKey }: { token: string; au
   ];
 
   return (
-    <section className="card p-5 sm:p-6">
+    <section className="card p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap gap-2">
         {tabs.map((t) => (
           <button
@@ -65,7 +65,7 @@ export function History({ token, authRequired, refreshKey }: { token: string; au
           <select
             value={logLevel}
             onChange={(e) => setLogLevel(e.target.value)}
-            className="ml-auto rounded-lg border border-line bg-black/40 px-2 text-sm"
+            className="min-h-[44px] w-full rounded-lg border border-line bg-black/40 px-2 text-sm sm:ml-auto sm:min-h-0 sm:w-auto"
           >
             <option value="">All levels</option>
             <option value="info">Info</option>
@@ -78,7 +78,26 @@ export function History({ token, authRequired, refreshKey }: { token: string; au
 
       <div className="scrollbar-thin max-h-[420px] overflow-auto">
         {tab === "checks" && (
-          <table className="w-full text-left text-sm">
+          <ul className="space-y-2 sm:hidden">
+            {checks.map((c) => (
+              <li key={c.id} className="rounded-lg border border-line bg-black/20 px-3 py-2 text-sm">
+                <div className="flex items-center justify-between gap-3 text-xs text-zinc-500">
+                  <span>{fmtDateTime(c.started_at)}</span>
+                  <span>{c.finished_at ? (c.ok ? "✅" : "❌") : "⏳"}</span>
+                </div>
+                <div className={`mt-1 break-words ${c.ok ? "text-zinc-200" : "text-red-300"}`}>{c.summary ?? "…"}</div>
+                {c.error && <div className="mt-1 break-words text-xs text-red-400/80">{c.error}</div>}
+                <div className="mt-1 text-xs text-zinc-500">
+                  {c.trigger}
+                  {c.duration_ms ? ` · ${c.duration_ms} ms` : ""}
+                  {c.page_verified === null ? "" : c.page_verified ? " · page ok" : " · page changed"}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {tab === "checks" && (
+          <table className="hidden w-full text-left text-sm sm:table">
             <thead className="sticky top-0 bg-panel text-xs text-zinc-500">
               <tr>
                 <th className="py-2 pr-3">Time</th>
@@ -93,7 +112,7 @@ export function History({ token, authRequired, refreshKey }: { token: string; au
                 <tr key={c.id} className="border-t border-line align-top">
                   <td className="whitespace-nowrap py-2 pr-3 text-zinc-400">
                     {fmtDateTime(c.started_at)}
-                    <div className="text-[10px] uppercase text-zinc-600">{c.trigger}</div>
+                    <div className="text-xs uppercase text-zinc-500">{c.trigger}</div>
                   </td>
                   <td className="pr-3">{c.finished_at ? (c.ok ? "✅" : "❌") : "⏳"}</td>
                   <td className="pr-3">
@@ -112,11 +131,11 @@ export function History({ token, authRequired, refreshKey }: { token: string; au
             {events.length === 0 && <li className="text-sm text-zinc-500">No changes detected yet.</li>}
             {events.map((e) => (
               <li key={e.id} className="rounded-lg border border-line bg-black/20 px-3 py-2 text-sm">
-                <div className="flex justify-between gap-3 text-xs text-zinc-500">
-                  <span className="font-mono">{e.type}</span>
+                <div className="flex flex-wrap justify-between gap-x-3 text-xs text-zinc-500">
+                  <span className="break-all font-mono">{e.type}</span>
                   <span>{fmtDateTime(e.created_at)}</span>
                 </div>
-                <div className="mt-1 text-zinc-200">{e.message}</div>
+                <div className="mt-1 break-words text-zinc-200">{e.message}</div>
               </li>
             ))}
           </ul>
@@ -127,14 +146,14 @@ export function History({ token, authRequired, refreshKey }: { token: string; au
             {notifs.map((n) => (
               <li key={n.id} className="rounded-lg border border-line bg-black/20 px-3 py-2 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-mono text-zinc-400">{n.type}</span>
+                  <span className="break-all font-mono text-zinc-400">{n.type}</span>
                   <span className={`rounded px-2 py-0.5 ${NOTIF_STYLE[n.status] ?? ""}`}>{n.status}</span>
-                  <span className="ml-auto text-zinc-500">{fmtDateTime(n.sent_at ?? n.created_at)}</span>
+                  <span className="text-zinc-500 sm:ml-auto">{fmtDateTime(n.sent_at ?? n.created_at)}</span>
                 </div>
-                <pre className="mt-2 whitespace-pre-wrap font-sans text-[13px] leading-relaxed text-zinc-300">
+                <pre className="mt-2 whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-zinc-300">
                   {n.text.replace(/<[^>]+>/g, "")}
                 </pre>
-                {n.last_error && <div className="mt-1 text-xs text-red-400/80">{n.last_error}</div>}
+                {n.last_error && <div className="mt-1 break-words text-xs text-red-400/80">{n.last_error}</div>}
               </li>
             ))}
           </ul>
@@ -142,7 +161,7 @@ export function History({ token, authRequired, refreshKey }: { token: string; au
         {tab === "logs" && (
           <div className="font-mono text-xs">
             {logs.map((l) => (
-              <div key={l.id} className="border-t border-line py-1">
+              <div key={l.id} className="break-words border-t border-line py-1.5">
                 <span className="text-zinc-600">{fmtDateTime(l.ts)} </span>
                 <span className={l.level === "error" ? "text-red-400" : l.level === "warn" ? "text-yellow-300" : "text-sky-300"}>
                   {l.level.toUpperCase()}

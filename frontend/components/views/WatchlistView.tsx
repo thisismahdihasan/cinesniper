@@ -58,12 +58,12 @@ export function WatchlistView({ ctx }: { ctx: Ctx }) {
     );
 
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-zinc-400">
-        <span>
+        <span className="min-w-0">
           {state.watchlist.length} of {state.settings.maxWatchlist} movies monitored · checked together every {Math.round(state.runtime.intervalSeconds / 60)} min
         </span>
-        <button className="btn-ghost text-xs" onClick={() => ctx.go("discover")}>
+        <button className="btn-ghost sm:text-xs" onClick={() => ctx.go("discover")}>
           + Add movie
         </button>
       </div>
@@ -85,12 +85,12 @@ export function WatchlistView({ ctx }: { ctx: Ctx }) {
               </button>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <button className="text-left font-display text-3xl leading-none tracking-wide hover:text-gold-soft" onClick={() => ctx.openWatch(w.id)}>
+                  <button className="min-w-0 break-words text-left font-display text-3xl leading-none tracking-wide hover:text-gold-soft" onClick={() => ctx.openWatch(w.id)}>
                     {title}
                   </button>
                   <JobBadge status={w.job.status} />
                 </div>
-                {!w.movie && <div className="mt-1 text-xs text-zinc-500">Watching for a listing that matches “{w.requestedTitle}”</div>}
+                {!w.movie && <div className="mt-1 break-words text-xs text-zinc-500">Watching for a listing that matches “{w.requestedTitle}”</div>}
                 <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm md:grid-cols-4">
                   <Item label="Listing" value={listingLabel(w.movie)} />
                   <Item label="BD release" value={w.movie?.localReleaseDate ? fmtDate(w.movie.localReleaseDate) : w.movie?.releaseDate ? fmtDate(w.movie.releaseDate) : "—"} />
@@ -98,18 +98,18 @@ export function WatchlistView({ ctx }: { ctx: Ctx }) {
                   <Item label="Last checked" value={timeAgo(w.job.lastCheckedAt, ctx.now)} />
                 </dl>
                 {w.nextBookable && (
-                  <a href={w.nextBookable.bookingUrl} target="_blank" rel="noreferrer" className="chip mt-3 border-emerald-400/40 bg-emerald-400/10 text-emerald-100 hover:bg-emerald-400/20">
+                  <a href={w.nextBookable.bookingUrl} target="_blank" rel="noreferrer" className="chip mt-3 flex-wrap border-emerald-400/40 bg-emerald-400/10 text-emerald-100 hover:bg-emerald-400/20">
                     🎟️ Next: {w.nextBookable.venueName} · {fmtDate(w.nextBookable.date)} {fmtTime(w.nextBookable.time)} ↗
                   </a>
                 )}
                 {w.job.status === "error" && w.job.lastError && (
-                  <div className="mt-2 text-xs text-red-300">
+                  <div className="mt-2 break-words text-xs text-red-300">
                     {w.job.consecutiveFailures} failed check(s): {w.job.lastError}. Availability unknown, not assumed unavailable.
                   </div>
                 )}
               </div>
-              <div className="flex shrink-0 flex-row flex-wrap items-center gap-2 sm:w-44 sm:flex-col sm:items-stretch">
-                <label className="flex items-center justify-between gap-2 rounded-lg border border-line bg-black/20 px-3 py-2 text-xs">
+              <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:w-44 sm:flex-col sm:items-stretch">
+                <label className="col-span-2 flex min-h-[44px] items-center justify-between gap-2 rounded-lg border border-line bg-black/20 px-3 py-2 text-sm sm:min-h-0 sm:text-xs">
                   Alerts
                   <Switch
                     on={w.prefs.enabled}
@@ -122,11 +122,11 @@ export function WatchlistView({ ctx }: { ctx: Ctx }) {
                     }}
                   />
                 </label>
-                <button className="btn-ghost py-1.5 text-xs" onClick={() => ctx.openWatch(w.id)}>
+                <button className="btn-ghost sm:py-1.5 sm:text-xs" onClick={() => ctx.openWatch(w.id)}>
                   Details &amp; settings
                 </button>
                 <button
-                  className="btn-ghost py-1.5 text-xs"
+                  className="btn-ghost sm:py-1.5 sm:text-xs"
                   disabled={ctx.locked || busy === w.id}
                   onClick={async () => {
                     setBusy(w.id);
@@ -137,7 +137,7 @@ export function WatchlistView({ ctx }: { ctx: Ctx }) {
                   {w.paused ? "▶ Resume" : "⏸ Pause"}
                 </button>
                 <button
-                  className="btn py-1.5 text-xs text-red-300 hover:bg-red-500/10"
+                  className="btn col-span-2 border border-red-500/20 text-red-300 hover:bg-red-500/10 sm:col-span-1 sm:border-0 sm:py-1.5 sm:text-xs"
                   disabled={ctx.locked || busy === w.id}
                   onClick={async () => {
                     setBusy(w.id);
@@ -159,9 +159,9 @@ export function WatchlistView({ ctx }: { ctx: Ctx }) {
 
 function Item({ label, value, tone = "text-zinc-200" }: { label: string; value: string; tone?: string }) {
   return (
-    <div>
+    <div className="min-w-0">
       <dt className="label">{label}</dt>
-      <dd className={`mt-0.5 font-medium ${tone}`}>{value}</dd>
+      <dd className={`mt-0.5 break-words font-medium ${tone}`}>{value}</dd>
     </div>
   );
 }

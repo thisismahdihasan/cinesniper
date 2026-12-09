@@ -32,9 +32,9 @@ export function SettingsView({ ctx }: { ctx: Ctx }) {
   const interval = state.settings.checkIntervalSeconds;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-      <div className="space-y-6">
-        <section className="card p-5 sm:p-6">
+    <div className="grid gap-5 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="min-w-0 space-y-5 sm:space-y-6">
+        <section className="card p-4 sm:p-6">
           <div className="label">Engine</div>
           <h2 className="card-title mb-4">Monitoring frequency</h2>
           <div className="flex flex-wrap gap-2">
@@ -54,7 +54,7 @@ export function SettingsView({ ctx }: { ctx: Ctx }) {
             stay polite to the site.
           </p>
           <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-line bg-black/20 p-4">
-            <div>
+            <div className="min-w-0">
               <div className="font-medium">🚨 New movie alerts</div>
               <div className="text-xs text-zinc-500">Telegram me when Star Cineplex adds any film that isn&apos;t on my watchlist</div>
             </div>
@@ -67,7 +67,7 @@ export function SettingsView({ ctx }: { ctx: Ctx }) {
           </div>
         </section>
 
-        <section className="card p-5 sm:p-6">
+        <section className="card p-4 sm:p-6">
           <div className="label">For movies you add from now on</div>
           <h2 className="card-title">Default notification preferences</h2>
           <p className="mb-3 mt-1 text-xs text-zinc-500">Each movie can override these in its details panel.</p>
@@ -83,7 +83,7 @@ export function SettingsView({ ctx }: { ctx: Ctx }) {
 
         <History token={token} authRequired={state.authRequired} refreshKey={ctx.refreshKey} />
       </div>
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-5 sm:space-y-6">
         <Controls state={state} token={token} setToken={ctx.setToken} onChanged={refresh} toast={toast} />
         <PreferencesPanel state={state} token={token} onChanged={refresh} toast={toast} />
       </div>

@@ -59,9 +59,9 @@ export function DiscoverView({ ctx }: { ctx: Ctx }) {
   const full = ctx.state.stats.watched >= ctx.state.settings.maxWatchlist;
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-5 sm:space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex gap-1 rounded-xl border border-line bg-white/5 p-1">
+        <div className="flex w-full gap-1 rounded-xl border border-line bg-white/5 p-1 sm:w-auto">
           {(
             [
               ["all", "All movies"],
@@ -72,13 +72,13 @@ export function DiscoverView({ ctx }: { ctx: Ctx }) {
             <button
               key={id}
               onClick={() => setFilter(id)}
-              className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition ${filter === id ? "bg-crimson text-white" : "text-zinc-400 hover:text-zinc-200"}`}
+              className={`min-h-[44px] flex-1 rounded-lg px-2 py-1.5 text-sm font-semibold transition sm:min-h-0 sm:flex-none sm:px-3 ${filter === id ? "bg-crimson text-white" : "text-zinc-400 hover:text-zinc-200"}`}
             >
               {label}
             </button>
           ))}
         </div>
-        <div ref={boxRef} className="relative min-w-[220px] flex-1">
+        <div ref={boxRef} className="relative w-full min-w-0 sm:w-auto sm:min-w-[220px] sm:flex-1">
           <input
             value={q}
             onChange={(e) => {
@@ -87,7 +87,7 @@ export function DiscoverView({ ctx }: { ctx: Ctx }) {
             }}
             onFocus={() => setShowSuggest(true)}
             placeholder="Search Star Cineplex movies…"
-            className="w-full rounded-xl border border-line bg-black/30 px-4 py-2.5 text-sm outline-none focus:border-gold/60"
+            className="min-h-[44px] w-full rounded-xl border border-line bg-black/30 px-4 py-2.5 text-sm outline-none focus:border-gold/60"
             aria-label="Search movies"
           />
           {showSuggest && suggest.length > 0 && (
@@ -104,9 +104,9 @@ export function DiscoverView({ ctx }: { ctx: Ctx }) {
                     </div>
                   </button>
                   {m.watchId ? (
-                    <span className="text-xs text-emerald-300">✓ Watching</span>
+                    <span className="shrink-0 text-xs text-emerald-300">✓ Watching</span>
                   ) : (
-                    <button className="btn-ghost px-2 py-1 text-xs" disabled={full || busy !== null} onClick={() => (ctx.locked ? ctx.go("settings") : add(m))}>
+                    <button className="btn-ghost shrink-0 px-2 py-1 text-xs" disabled={full || busy !== null} onClick={() => (ctx.locked ? ctx.go("settings") : add(m))}>
                       {ctx.locked ? "🔒 Unlock" : "+ Watch"}
                     </button>
                   )}
@@ -127,36 +127,36 @@ export function DiscoverView({ ctx }: { ctx: Ctx }) {
           {q ? `No listed movie matches “${q}”.` : "No movies in this list yet. The catalogue fills in after the first successful check."}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
           {movies.map((m, i) => (
             <motion.div
               key={m.rowId}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: Math.min(i * 0.025, 0.4) }}
-              className="group flex flex-col"
+              className="group flex min-w-0 flex-col"
             >
               <button onClick={() => ctx.openMovie(m.rowId)} className="relative text-left">
                 <Poster title={m.title} posterUrl={m.posterUrl} className="transition group-hover:border-white/30" />
                 <span
-                  className={`absolute left-2 top-2 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${m.isNowShowing ? "bg-emerald-500/90 text-black" : "bg-gold/90 text-black"}`}
+                  className={`absolute left-2 top-2 max-w-[calc(100%-1rem)] truncate rounded-md px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider ${m.isNowShowing ? "bg-emerald-500/90 text-black" : "bg-gold/90 text-black"}`}
                 >
                   {listingLabel(m)}
                 </span>
               </button>
               <div className="mt-2 line-clamp-2 text-sm font-semibold leading-tight">{m.title}</div>
-              <div className="mt-0.5 text-xs text-zinc-500">
+              <div className="mt-0.5 break-words text-xs text-zinc-500">
                 {m.localReleaseDate ? fmtDate(m.localReleaseDate) : m.releaseDate ? fmtDate(m.releaseDate) : "Date TBA"}
                 {m.formats?.length ? ` · ${m.formats.join("/")}` : ""}
               </div>
               <div className="mt-2">
                 {m.watchId ? (
-                  <button className="w-full rounded-lg border border-emerald-400/40 bg-emerald-400/10 py-1.5 text-xs font-semibold text-emerald-300" onClick={() => ctx.openWatch(m.watchId!)}>
+                  <button className="min-h-[44px] w-full rounded-lg border border-emerald-400/40 bg-emerald-400/10 px-2 py-1.5 text-sm font-semibold text-emerald-300 sm:min-h-0 sm:text-xs" onClick={() => ctx.openWatch(m.watchId!)}>
                     ✓ On watchlist
                   </button>
                 ) : (
                   <button
-                    className="btn-ghost w-full py-1.5 text-xs"
+                    className="btn-ghost w-full px-2 sm:py-1.5 sm:text-xs"
                     disabled={full || busy !== null}
                     onClick={() => (ctx.locked ? ctx.go("settings") : add(m))}
                     title={ctx.locked ? "Unlock with your admin token first" : undefined}
@@ -170,7 +170,7 @@ export function DiscoverView({ ctx }: { ctx: Ctx }) {
         </div>
       )}
 
-      <section className="card p-5">
+      <section className="card p-4 sm:p-5">
         <div className="label">Not on Star Cineplex yet?</div>
         <h2 className="card-title">Monitor a title before it&apos;s listed</h2>
         <p className="mb-3 mt-1 text-sm text-zinc-400">
@@ -192,9 +192,9 @@ export function DiscoverView({ ctx }: { ctx: Ctx }) {
             onChange={(e) => setManual(e.target.value)}
             maxLength={120}
             placeholder="e.g. The Batman Part II"
-            className="min-w-[220px] flex-1 rounded-xl border border-line bg-black/30 px-4 py-2.5 text-sm outline-none focus:border-gold/60"
+            className="min-h-[44px] w-full min-w-0 rounded-xl border border-line bg-black/30 px-4 py-2.5 text-sm outline-none focus:border-gold/60 sm:w-auto sm:min-h-0 sm:min-w-[220px] sm:flex-1"
           />
-          <button className="btn-primary" disabled={ctx.locked || full || !manual.trim() || busy !== null}>
+          <button className="btn-primary w-full sm:w-auto" disabled={ctx.locked || full || !manual.trim() || busy !== null}>
             {busy === "manual" ? "Adding…" : "Start monitoring"}
           </button>
         </form>

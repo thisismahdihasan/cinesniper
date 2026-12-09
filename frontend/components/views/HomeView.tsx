@@ -26,7 +26,7 @@ export function HomeView({ ctx }: { ctx: Ctx }) {
   const s = state.stats;
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-5 sm:space-y-6">
       <AnimatePresence>
         {live.map((w) => (
           <motion.button
@@ -35,9 +35,9 @@ export function HomeView({ ctx }: { ctx: Ctx }) {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="block w-full rounded-2xl border border-emerald-400/50 bg-gradient-to-r from-emerald-500/25 via-emerald-400/10 to-transparent p-4 text-left shadow-glow-green"
+            className="block w-full break-words rounded-2xl border border-emerald-400/50 bg-gradient-to-r from-emerald-500/25 via-emerald-400/10 to-transparent p-4 text-left shadow-glow-green"
           >
-            <div className="font-display text-2xl tracking-wider text-emerald-200">🎟️ {w.movie?.title ?? w.requestedTitle}: tickets are live</div>
+            <div className="font-display text-2xl leading-tight tracking-wider text-emerald-200">🎟️ {w.movie?.title ?? w.requestedTitle}: tickets are live</div>
             <div className="text-sm text-emerald-100/80">
               {w.job.bookableCount} bookable show(s)
               {w.nextBookable && ` · next: ${w.nextBookable.venueName}, ${fmtDate(w.nextBookable.date)} ${fmtTime(w.nextBookable.time)}`} · tap for details
@@ -76,12 +76,12 @@ export function HomeView({ ctx }: { ctx: Ctx }) {
       )}
 
       <section className="card p-5">
-        <div className="mb-3 flex items-end justify-between">
-          <div>
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <div className="min-w-0">
             <div className="label">Your movies</div>
             <h2 className="card-title">Watchlist</h2>
           </div>
-          <button className="btn-ghost text-xs" onClick={() => ctx.go("discover")}>
+          <button className="btn-ghost shrink-0 sm:text-xs" onClick={() => ctx.go("discover")}>
             + Add movies
           </button>
         </div>
@@ -90,7 +90,7 @@ export function HomeView({ ctx }: { ctx: Ctx }) {
         ) : (
           <div className="scrollbar-thin -mx-1 flex gap-3 overflow-x-auto px-1 pb-2">
             {state.watchlist.map((w) => (
-              <button key={w.id} onClick={() => ctx.openWatch(w.id)} className="w-32 shrink-0 text-left">
+              <button key={w.id} onClick={() => ctx.openWatch(w.id)} className="w-32 shrink-0 text-left sm:w-36">
                 <Poster title={w.movie?.title ?? w.requestedTitle} posterUrl={w.movie?.posterUrl} />
                 <div className="mt-2 line-clamp-2 text-sm font-semibold leading-tight">{w.movie?.title ?? w.requestedTitle}</div>
                 <div className="mt-1">
@@ -102,8 +102,8 @@ export function HomeView({ ctx }: { ctx: Ctx }) {
         )}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="card p-5">
+      <div className="grid gap-5 sm:gap-6 lg:grid-cols-2">
+        <section className="card p-4 sm:p-5">
           <div className="label">Detected on Star Cineplex</div>
           <h2 className="card-title mb-3">Recent changes</h2>
           <ul className="space-y-2">
@@ -114,18 +114,18 @@ export function HomeView({ ctx }: { ctx: Ctx }) {
                   <span className="truncate font-semibold text-zinc-300">{e.movie_title ?? "Catalogue"}</span>
                   <span className="shrink-0" title={fmtDateTime(e.created_at)}>{timeAgo(e.created_at, now)}</span>
                 </div>
-                <div className="mt-0.5 text-zinc-200">{e.message}</div>
+                <div className="mt-0.5 break-words text-zinc-200">{e.message}</div>
               </li>
             ))}
           </ul>
         </section>
-        <section className="card p-5">
-          <div className="mb-3 flex items-end justify-between">
-            <div>
+        <section className="card p-4 sm:p-5">
+          <div className="mb-3 flex items-end justify-between gap-3">
+            <div className="min-w-0">
               <div className="label">Telegram</div>
               <h2 className="card-title">Latest notifications</h2>
             </div>
-            <button className="btn-ghost text-xs" onClick={() => ctx.go("notifications")}>
+            <button className="btn-ghost shrink-0 sm:text-xs" onClick={() => ctx.go("notifications")}>
               View all
             </button>
           </div>
@@ -137,7 +137,7 @@ export function HomeView({ ctx }: { ctx: Ctx }) {
                   <span className="truncate font-semibold text-zinc-300">{n.movie_title ?? n.type}</span>
                   <span className="shrink-0">{n.status} · {timeAgo(n.sent_at ?? n.created_at, now)}</span>
                 </div>
-                <div className="mt-0.5 line-clamp-2 text-zinc-300">{stripHtml(n.text)}</div>
+                <div className="mt-0.5 line-clamp-2 break-words text-zinc-300">{stripHtml(n.text)}</div>
               </li>
             ))}
           </ul>
@@ -150,7 +150,7 @@ export function HomeView({ ctx }: { ctx: Ctx }) {
 function Stat({ label, value, sub, tone = "", onClick }: { label: string; value: number; sub?: string; tone?: string; onClick?: () => void }) {
   const C = onClick ? "button" : "div";
   return (
-    <C onClick={onClick} className={`card p-4 text-left ${onClick ? "transition hover:border-white/20" : ""}`}>
+    <C onClick={onClick} className={`card min-w-0 p-4 text-left ${onClick ? "transition hover:border-white/20" : ""}`}>
       <div className="label">{label}</div>
       <div className={`mt-1 font-display text-5xl leading-none tracking-wide ${tone}`}>{value}</div>
       {sub && <div className="mt-1 text-xs text-zinc-500">{sub}</div>}
@@ -159,10 +159,10 @@ function Stat({ label, value, sub, tone = "", onClick }: { label: string; value:
 }
 function Info({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="card p-4">
+    <div className="card min-w-0 p-4">
       <div className="label">{label}</div>
-      <div className="mt-1.5 text-lg font-semibold">{value}</div>
-      {sub && <div className="mt-0.5 truncate text-xs text-zinc-500" title={sub}>{sub}</div>}
+      <div className="mt-1.5 break-words text-lg font-semibold">{value}</div>
+      {sub && <div className="mt-0.5 line-clamp-2 break-words text-xs text-zinc-500" title={sub}>{sub}</div>}
     </div>
   );
 }

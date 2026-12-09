@@ -33,7 +33,7 @@ export function Controls({
   }
 
   return (
-    <section className="card p-5 sm:p-6">
+    <section className="card p-4 sm:p-6">
       <div className="label">Controls</div>
       <h2 className="card-title mb-4">Monitoring</h2>
 
@@ -57,7 +57,7 @@ export function Controls({
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Admin token (ADMIN_TOKEN)"
             autoFocus={!token}
-            className="min-w-0 flex-1 rounded-xl border border-line bg-black/30 px-3 py-2 text-sm outline-none focus:border-gold/60"
+            className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-line bg-black/30 px-3 py-2 text-sm outline-none focus:border-gold/60 sm:min-h-0"
             autoComplete="current-password"
           />
           {token ? (
@@ -70,7 +70,7 @@ export function Controls({
         </form>
       )}
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid gap-2 sm:grid-cols-2">
         {state.monitoringEnabled ? (
           <button className="btn-ghost" disabled={locked || !!busy} onClick={() => act("stop", "/api/monitor/stop", undefined, () => "Monitoring stopped")}>
             ⏹ Stop Monitoring
@@ -95,7 +95,7 @@ export function Controls({
 
       <div className="mt-4 rounded-xl border border-line bg-black/20 p-4">
         <div className="flex items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <div className="font-medium">Telegram notifications</div>
             <div className="text-xs text-zinc-500">
               {state.telegram.configured ? "Bot connected" : "⚠️ Bot token / chat id not set on the server"}
@@ -110,13 +110,14 @@ export function Controls({
                 r.telegramEnabled ? "Telegram alerts enabled" : "Telegram alerts disabled",
               )
             }
-            className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-40 ${state.telegram.enabled ? "bg-emerald-500" : "bg-zinc-700"}`}
+            aria-label="Telegram notifications"
+            className={`relative h-7 w-12 shrink-0 rounded-full transition before:absolute before:-inset-2 before:content-[''] disabled:opacity-40 ${state.telegram.enabled ? "bg-emerald-500" : "bg-zinc-700"}`}
           >
             <span className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${state.telegram.enabled ? "left-6" : "left-1"}`} />
           </button>
         </div>
         <button
-          className="btn-ghost mt-3 w-full text-xs"
+          className="btn-ghost mt-3 w-full sm:text-xs"
           disabled={locked || !!busy || !state.telegram.configured}
           onClick={() => act("test", "/api/telegram/test", undefined, () => "Test message sent. Check Telegram")}
         >

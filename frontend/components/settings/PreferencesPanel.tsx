@@ -24,7 +24,7 @@ export function PreferencesPanel({
     setPrefs((p) => ({ ...p, [key]: p[key].includes(id) ? p[key].filter((x) => x !== id) : [...p[key], id] }));
 
   return (
-    <section className="card p-5 sm:p-6">
+    <section className="card p-4 sm:p-6">
       <div className="label">Alert filters</div>
       <h2 className="card-title">Preferences</h2>
       <p className="mb-4 mt-1 text-xs text-zinc-500">
@@ -35,10 +35,10 @@ export function PreferencesPanel({
       <div className="label mb-2">Preferred branches</div>
       <div className="mb-4 grid gap-1.5">
         {state.branches.map((b) => (
-          <label key={b.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-white/5">
+          <label key={b.id} className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-sm hover:bg-white/5 sm:min-h-0 sm:gap-2">
             <input
               type="checkbox"
-              className="accent-crimson"
+              className="h-5 w-5 shrink-0 accent-crimson sm:h-4 sm:w-4"
               checked={prefs.branches.includes(b.id)}
               onChange={() => toggle("branches", b.id)}
               disabled={locked}

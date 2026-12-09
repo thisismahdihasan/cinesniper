@@ -54,7 +54,7 @@ export function MovieModal({ ctx, watchId, movieId, onClose }: { ctx: Ctx; watch
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/70 p-3 backdrop-blur-sm sm:p-8"
+      className="fixed inset-0 z-50 overflow-y-auto overflow-x-hidden bg-black/70 p-2 backdrop-blur-sm sm:p-8"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -67,32 +67,32 @@ export function MovieModal({ ctx, watchId, movieId, onClose }: { ctx: Ctx; watch
         initial={{ y: 30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 20, opacity: 0 }}
-        className="relative mx-auto max-w-5xl overflow-hidden rounded-2xl border border-line bg-[#0c0c13] shadow-2xl"
+        className="relative mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-line bg-[#0c0c13] shadow-2xl"
       >
         {movie?.bannerUrl && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={movie.bannerUrl} alt="" className="absolute inset-x-0 top-0 h-56 w-full object-cover opacity-25 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
         )}
-        <button onClick={onClose} className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-black/50 text-lg hover:bg-black/80" aria-label="Close">
+        <button onClick={onClose} className="absolute right-2 top-2 z-10 grid h-11 w-11 place-items-center rounded-full bg-black/60 text-lg hover:bg-black/80 sm:right-3 sm:top-3 sm:h-9 sm:w-9" aria-label="Close">
           ✕
         </button>
 
-        <div className="relative p-5 sm:p-8">
+        <div className="relative p-4 pt-14 sm:p-8">
           {err && <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{err}</div>}
           {!watch && !detail && !err && <div className="animate-pulse text-zinc-500">Loading…</div>}
 
           {(watch || detail) && (
-            <div className="grid gap-6 md:grid-cols-[200px_1fr]">
-              <div className="mx-auto w-full max-w-[200px]">
+            <div className="grid gap-6 md:grid-cols-[200px_minmax(0,1fr)]">
+              <div className="mx-auto w-full max-w-[160px] sm:max-w-[200px]">
                 <Poster title={title} posterUrl={movie?.posterUrl} />
               </div>
-              <div>
-                <div className="label mb-1">{listingLabel(movie)}{movie?.certificate ? ` · ${movie.certificate}` : ""}</div>
-                <h2 className="font-display text-5xl leading-[0.9] tracking-wide">{title}</h2>
-                {movie?.titleBn && <div className="mt-1 text-zinc-400">{movie.titleBn}</div>}
+              <div className="min-w-0">
+                <div className="label mb-1 md:pr-10">{listingLabel(movie)}{movie?.certificate ? ` · ${movie.certificate}` : ""}</div>
+                <h2 className="break-words font-display text-4xl leading-[0.95] tracking-wide sm:text-5xl">{title}</h2>
+                {movie?.titleBn && <div className="mt-1 break-words text-zinc-400">{movie.titleBn}</div>}
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   {watch ? <JobBadge status={watch.job.status} /> : <span className="rounded-lg border border-line px-2 py-0.5 text-xs text-zinc-400">Not on your watchlist</span>}
-                  {watch && <span className={`text-sm ${bookingText(watch).tone}`}>Booking: {bookingText(watch).text}</span>}
+                  {watch && <span className={`min-w-0 break-words text-sm ${bookingText(watch).tone}`}>Booking: {bookingText(watch).text}</span>}
                 </div>
                 <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                   <Meta label="BD release" value={movie?.localReleaseDate ? fmtDate(movie.localReleaseDate) : movie?.releaseDate ? fmtDate(movie.releaseDate) : "—"} />
@@ -107,7 +107,7 @@ export function MovieModal({ ctx, watchId, movieId, onClose }: { ctx: Ctx; watch
                     {watch.job.status === "error" && watch.job.lastError && <div className="text-red-300">Last error: {watch.job.lastError}</div>}
                   </div>
                 )}
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-4 flex flex-wrap gap-2 [&>*]:grow sm:[&>*]:grow-0">
                   {movie && (
                     <a className="btn-primary" href={movie.pageUrl} target="_blank" rel="noreferrer">
                       Star Cineplex page ↗
@@ -164,8 +164,8 @@ export function MovieModal({ ctx, watchId, movieId, onClose }: { ctx: Ctx; watch
           )}
 
           {(watch || detail) && (
-            <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_320px]">
-              <div className="space-y-6">
+            <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+              <div className="min-w-0 space-y-6">
                 {movie ? (
                   <>
                     {detail?.showsError && <div className="text-xs text-red-300">Couldn&apos;t load showtimes right now: {detail.showsError}</div>}
@@ -179,7 +179,7 @@ export function MovieModal({ ctx, watchId, movieId, onClose }: { ctx: Ctx; watch
                 {watch && <HistoryTabs watch={watch} tab={hist} setTab={setHist} now={ctx.now} />}
               </div>
               {watch && prefs && (
-                <section className="card h-fit p-4">
+                <section className="card h-fit min-w-0 p-4">
                   <div className="label">This movie only</div>
                   <h3 className="card-title mb-3 text-xl">Notify me when…</h3>
                   <PrefToggles prefs={prefs} onChange={setPrefs} disabled={ctx.locked || busy} />
@@ -194,7 +194,7 @@ export function MovieModal({ ctx, watchId, movieId, onClose }: { ctx: Ctx; watch
                   >
                     {prefsDirty ? "Save" : "Saved"}
                   </button>
-                  <p className="mt-2 text-[11px] text-zinc-500">Branch and showtime filters in Settings apply to every movie.</p>
+                  <p className="mt-2 text-xs text-zinc-500">Branch and showtime filters in Settings apply to every movie.</p>
                 </section>
               )}
             </div>
@@ -222,7 +222,7 @@ function HistoryTabs({ watch, tab, setTab, now }: { watch: WatchDetail; tab: His
   ];
   const showById = new Map(watch.shows.map((s) => [s.id, s]));
   return (
-    <section className="card p-4">
+    <section className="card min-w-0 p-3 sm:p-4">
       <div className="mb-3 flex flex-wrap gap-2">
         {tabs.map(([id, label, n]) => (
           <button
@@ -247,13 +247,13 @@ function HistoryTabs({ watch, tab, setTab, now }: { watch: WatchDetail; tab: His
           (watch.notifications.length ? (
             watch.notifications.map((n) => (
               <div key={n.id} className="rounded-lg border border-line bg-black/20 px-3 py-2">
-                <div className="flex justify-between text-xs text-zinc-500">
-                  <span className="font-mono">{n.type}</span>
+                <div className="flex flex-wrap justify-between gap-x-3 text-xs text-zinc-500">
+                  <span className="break-all font-mono">{n.type}</span>
                   <span>
                     {n.status} · {fmtDateTime(n.sent_at ?? n.created_at)}
                   </span>
                 </div>
-                <pre className="mt-1 whitespace-pre-wrap font-sans text-[13px] leading-relaxed text-zinc-300">{stripHtml(n.text)}</pre>
+                <pre className="mt-1 whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-zinc-300">{stripHtml(n.text)}</pre>
               </div>
             ))
           ) : (
@@ -291,16 +291,16 @@ const Empty = () => <div className="text-zinc-500">Nothing yet.</div>;
 function Row({ left, right, title }: { left: string; right: string; title?: string }) {
   return (
     <div className="flex justify-between gap-3 rounded-lg border border-line bg-black/20 px-3 py-2" title={title}>
-      <span className="text-zinc-200">{left}</span>
+      <span className="min-w-0 break-words text-zinc-200">{left}</span>
       <span className="shrink-0 text-xs text-zinc-500">{right}</span>
     </div>
   );
 }
 function Meta({ label, value }: { label: string; value: string }) {
   return (
-    <div>
+    <div className="min-w-0">
       <dt className="label">{label}</dt>
-      <dd className="mt-0.5 font-medium text-zinc-200">{value}</dd>
+      <dd className="mt-0.5 break-words font-medium text-zinc-200">{value}</dd>
     </div>
   );
 }

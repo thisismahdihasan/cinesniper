@@ -10,12 +10,12 @@ export const metadata: Metadata = {
   description: "Personal multi-movie ticket availability monitor for Star Cineplex Bangladesh.",
   robots: { index: false, follow: false },
 };
-export const viewport: Viewport = { themeColor: "#07070b" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#07070b" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
-      <body className="min-h-screen bg-void font-sans text-zinc-100 antialiased">{children}</body>
+      <body className="min-h-dvh bg-void font-sans text-zinc-100 antialiased">{children}</body>
     </html>
   );
 }

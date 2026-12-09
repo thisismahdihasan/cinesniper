@@ -4,11 +4,12 @@ Tells you the moment Star Cineplex tickets go on sale. Later, holds your preferr
 
 ## Status
 - **New chat? Read `docs/HANDOFF.md` first.**
-- **Current phase:** 2 is done (9 Dec 2026). Next: Phase 3, or the Vercel dashboard.
+- **Current phase:** 2 is done (9 Dec 2026): the Vercel dashboard loads live data from the Render backend. Next: Phase 3.
 - **Live on Render free** (Singapore), Docker build works. Telegram alerts work. UptimeRobot pings `/health` every 5 minutes.
 - **Turso works** (`libsql`): the watchlist survived restarts on 9 Dec 2026. The Docker image needed `ca-certificates` for it.
 - **Live data from `api.kichole.com` verified** on 9 Dec 2026: Avengers: Doomsday listed, Coming Soon, no showtimes yet.
-- **Not done:** Vercel dashboard, Playwright page check (off on Render).
+- **Dashboard live on Vercel:** `https://cinesniper.vercel.app` (root directory `frontend`, `NEXT_PUBLIC_API_URL` = the Render URL, `CORS_ORIGINS` set on Render). Made phone-friendly on 9 Dec 2026 (checked in Chrome at 320, 360, 390, 768 and 1280 px; no sideways scrolling on any tab).
+- **Not done:** Playwright page check (off on Render). Unlocking the dashboard with `ADMIN_TOKEN` (Start/Stop, add movies) is not tested on the live site yet.
 - **Base code:** imported from `Prometheus2003/movie-alert`. It has no LICENSE file, so this repo stays **private**.
 - **Already works (in code):** watchlist, availability checks, Telegram alerts, dashboard
 - **Missing:** login, seat selection, seat hold

@@ -24,9 +24,9 @@ export function Poster({ title, posterUrl, className = "" }: { title: string; po
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,#3a1020_0%,#16080d_45%,#07070b_80%)]" />
           <div className="absolute inset-0 opacity-30 [background:repeating-linear-gradient(115deg,transparent_0_14px,rgba(255,255,255,0.04)_14px_15px)]" />
           <div className="absolute left-1/2 top-[32%] -translate-x-1/2 -translate-y-1/2 text-4xl opacity-70">🎬</div>
-          <div className="absolute inset-x-0 bottom-0 p-3 text-center">
-            <div className="font-display text-2xl leading-none tracking-wider text-zinc-100">{a}</div>
-            {b && <div className="mt-1 font-display text-lg leading-none tracking-[0.15em] text-gold-soft">{b}</div>}
+          <div className="absolute inset-x-0 bottom-0 break-words p-2 text-center sm:p-3">
+            <div className="font-display text-xl leading-none tracking-wider text-zinc-100 line-clamp-3 sm:text-2xl">{a}</div>
+            {b && <div className="mt-1 font-display text-base leading-none tracking-[0.12em] text-gold-soft line-clamp-3 sm:text-lg">{b}</div>}
           </div>
         </>
       )}

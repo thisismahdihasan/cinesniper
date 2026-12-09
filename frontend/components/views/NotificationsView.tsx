@@ -54,9 +54,9 @@ export function NotificationsView({ ctx }: { ctx: Ctx }) {
   }, [movieId, type, ctx.refreshKey]);
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <select value={movieId} onChange={(e) => setMovieId(e.target.value)} className="rounded-xl border border-line bg-black/40 px-3 py-2 text-sm" aria-label="Filter by movie">
+        <select value={movieId} onChange={(e) => setMovieId(e.target.value)} className="min-h-[44px] w-full min-w-0 rounded-xl border border-line bg-black/40 px-3 py-2 text-sm sm:min-h-0 sm:w-auto" aria-label="Filter by movie">
           <option value="">All movies</option>
           {films.map((f) => (
             <option key={f.id} value={f.id}>
@@ -64,7 +64,7 @@ export function NotificationsView({ ctx }: { ctx: Ctx }) {
             </option>
           ))}
         </select>
-        <select value={type} onChange={(e) => setType(e.target.value)} className="rounded-xl border border-line bg-black/40 px-3 py-2 text-sm" aria-label="Filter by type">
+        <select value={type} onChange={(e) => setType(e.target.value)} className="min-h-[44px] w-full min-w-0 rounded-xl border border-line bg-black/40 px-3 py-2 text-sm sm:min-h-0 sm:w-auto" aria-label="Filter by type">
           <option value="">All alert types</option>
           {types.map((t) => (
             <option key={t} value={t}>
@@ -73,11 +73,11 @@ export function NotificationsView({ ctx }: { ctx: Ctx }) {
           ))}
         </select>
         {(movieId || type) && (
-          <button className="btn-ghost py-2 text-xs" onClick={() => { setMovieId(""); setType(""); }}>
+          <button className="btn-ghost sm:py-2 sm:text-xs" onClick={() => { setMovieId(""); setType(""); }}>
             Clear filters
           </button>
         )}
-        <span className="ml-auto text-xs text-zinc-500">{rows ? `${rows.length} notification(s)` : ""}</span>
+        <span className="text-xs text-zinc-500 sm:ml-auto">{rows ? `${rows.length} notification(s)` : ""}</span>
       </div>
       {err && <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{err}</div>}
       {rows === null ? (
@@ -87,10 +87,10 @@ export function NotificationsView({ ctx }: { ctx: Ctx }) {
       ) : (
         <ul className="space-y-2">
           {rows.map((n) => (
-            <li key={n.id} className="card p-4">
+            <li key={n.id} className="card min-w-0 p-4">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 {n.watch_id ? (
-                  <button className="font-semibold text-zinc-200 hover:text-gold-soft" onClick={() => ctx.openWatch(n.watch_id!)}>
+                  <button className="inline-flex min-h-[40px] min-w-0 items-center break-words text-left font-semibold sm:min-h-0 text-zinc-200 hover:text-gold-soft" onClick={() => ctx.openWatch(n.watch_id!)}>
                     {n.movie_title ?? "Movie"}
                   </button>
                 ) : (
@@ -98,15 +98,15 @@ export function NotificationsView({ ctx }: { ctx: Ctx }) {
                 )}
                 <span className="rounded bg-white/10 px-2 py-0.5 text-zinc-300">{TYPE_LABEL[n.type] ?? n.type}</span>
                 <span className={`rounded px-2 py-0.5 ${STATUS_STYLE[n.status] ?? ""}`}>{n.status}</span>
-                <span className="ml-auto text-zinc-500">{fmtDateTime(n.sent_at ?? n.created_at)}</span>
+                <span className="text-zinc-500 sm:ml-auto">{fmtDateTime(n.sent_at ?? n.created_at)}</span>
               </div>
-              <pre className="mt-2 whitespace-pre-wrap font-sans text-[13px] leading-relaxed text-zinc-300">{stripHtml(n.text)}</pre>
+              <pre className="mt-2 whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-zinc-300">{stripHtml(n.text)}</pre>
               {n.button_url && (
-                <a href={n.button_url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs text-gold-soft hover:underline">
+                <a href={n.button_url} target="_blank" rel="noreferrer" className="mt-2 inline-block max-w-full break-all text-xs text-gold-soft hover:underline">
                   {n.button_url} ↗
                 </a>
               )}
-              {n.last_error && <div className="mt-1 text-xs text-red-400/80">{n.last_error}</div>}
+              {n.last_error && <div className="mt-1 break-words text-xs text-red-400/80">{n.last_error}</div>}
             </li>
           ))}
         </ul>

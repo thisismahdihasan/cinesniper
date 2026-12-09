@@ -17,13 +17,14 @@ Reusable for any movie. First target: Avengers: Doomsday (release 18 Dec 2026).
 - Phase 1 and 2 done and pushed, CI green.
 - Live on Render free: `https://cinesniper-backend.onrender.com` (`/health`). Telegram bot works. UptimeRobot pings `/health` every 5 minutes.
 - Turso works: the watchlist survived restarts. Live data from `api.kichole.com` verified (Avengers: Doomsday, Coming Soon, no showtimes).
-- Not done: Vercel dashboard, Phase 3 (repeated booking-open alert).
+- Dashboard live: `https://cinesniper.vercel.app` (Vercel). It loads data from Render. Phone layout fixed on 9 Dec 2026.
+- Not done: Phase 3 (faster, louder alerts), unlock test with `ADMIN_TOKEN` on the live dashboard.
 - Mahdi sets things up on his phone, step by step. He may be away from his PC.
 
 ## Hosting (free only)
-- Frontend: Vercel, root directory `frontend`, env `NEXT_PUBLIC_API_URL`.
+- Frontend: Vercel (`https://cinesniper.vercel.app`), root directory `frontend`, env `NEXT_PUBLIC_API_URL` = the Render URL (no trailing slash).
 - Backend: Render free, created from `render.yaml` as a Blueprint (free plan, Singapore, Docker).
-- Backend env set on Render: `ADMIN_TOKEN`, `PLAYWRIGHT_ENABLED=false`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`. Still to add with Vercel: `CORS_ORIGINS`.
+- Backend env set on Render: `ADMIN_TOKEN`, `PLAYWRIGHT_ENABLED=false`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`. Also set: `CORS_ORIGINS=https://cinesniper.vercel.app` (no trailing slash). Without it the dashboard shows "Can't reach the monitoring backend".
 - UptimeRobot (free) pings `/health` every 5 minutes, because Render free sleeps after 15 idle minutes.
 - Later, for booking phases: Google Cloud free e2-micro (US free regions, Standard disk).
 - Rejected: Vercel for the backend (Hobby cron runs once a day), Railway (paid), Neon (needs an async rewrite of the database code).
