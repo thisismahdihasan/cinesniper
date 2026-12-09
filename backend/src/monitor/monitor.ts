@@ -1,7 +1,7 @@
 /**
  * Multi-movie monitoring engine.
  *
- * Each round (default every 120 s):
+ * Each round (default every 120 s; 15 s is the fastest you can choose):
  *   1. fetch the official Star Cineplex listing once (all Now Showing + Coming Soon films),
  *      save it, and detect newly added films;
  *   2. for every film on the watchlist, one at a time: link hand-typed titles to listed films,
@@ -15,7 +15,7 @@ import { getDb, getSetting, nowIso, prune, setSetting } from "../database/db.js"
 import { diffSnapshots, summarize } from "./diff.js";
 import { log } from "../utils/logger.js";
 import { notifyEvent, notifySystem, retryFailed } from "../notifications/notifier.js";
-import { MonitorError } from "../sources/http.js";
+import { MonitorError, rateLimit } from "../sources/http.js";
 import { verifyMoviePage } from "../sources/pageVerifier.js";
 import { liveSource, type DataSource } from "../sources/starApi.js";
 import {
@@ -91,7 +91,30 @@ export interface CheckResult {
 
 // ---------- settings ----------
 export const isEnabled = () => getSetting<boolean>("monitoringEnabled", config.autostart);
-export const checkIntervalSeconds = () => Math.max(60, getSetting<number>("checkIntervalSeconds", config.checkIntervalSeconds));
+/** The interval you chose in Settings. */
+export const checkIntervalSeconds = () => Math.max(config.minCheckIntervalSeconds, getSetting<number>("checkIntervalSeconds", config.checkIntervalSeconds));
+
+// After the site answers 429 (too many requests) we check at most once a minute for ten minutes.
+const SLOWDOWN_MS = 10 * 60_000;
+const SLOWDOWN_INTERVAL_SECONDS = 60;
+const slowedUntilMs = () => (rateLimit.hitAt ? rateLimit.hitAt + SLOWDOWN_MS : 0);
+const isSlowedDown = () => Date.now() < slowedUntilMs() && checkIntervalSeconds() < SLOWDOWN_INTERVAL_SECONDS;
+/** The interval really used: your choice, or 60 s while we are slowed down by the site. */
+export const effectiveIntervalSeconds = () => (isSlowedDown() ? SLOWDOWN_INTERVAL_SECONDS : checkIntervalSeconds());
+
+let slowdownAnnouncedFor = 0;
+export async function announceSlowdown() {
+  if (!rateLimit.hitAt || rateLimit.hitAt === slowdownAnnouncedFor) return;
+  slowdownAnnouncedFor = rateLimit.hitAt;
+  if (checkIntervalSeconds() >= SLOWDOWN_INTERVAL_SECONDS) return; // already slow enough, nothing changed
+  log.warn(`Star Cineplex answered 429 (too many requests): checking every ${SLOWDOWN_INTERVAL_SECONDS}s for 10 minutes`);
+  // One message per hour at most (the dedupe key is the hour).
+  await notifySystem(
+    "RATE_LIMITED",
+    `rate_limited:${Math.floor(rateLimit.hitAt / 3_600_000)}`,
+    `🐢 <b>Slowing down</b>\nStar Cineplex asked us to send fewer requests (HTTP 429). Checking every ${SLOWDOWN_INTERVAL_SECONDS} seconds for the next 10 minutes, then back to your normal interval.`,
+  );
+}
 export const notifyNewMovies = () => getSetting<boolean>("notifyNewMovies", true);
 const failures = () => getSetting<number>("consecutiveFailures", 0);
 
@@ -115,7 +138,8 @@ export function runtimeInfo() {
     pageBlockedUntil: rt.pageBlockedUntil ? new Date(rt.pageBlockedUntil).toISOString() : null,
     startedAt: rt.startedAt,
     consecutiveFailures: failures(),
-    intervalSeconds: checkIntervalSeconds(),
+    intervalSeconds: effectiveIntervalSeconds(),
+    slowedUntil: isSlowedDown() ? new Date(slowedUntilMs()).toISOString() : null,
   };
 }
 
@@ -219,7 +243,8 @@ async function doCheck(trigger: string): Promise<CheckResult> {
   await onSuccess();
   await retryFailed();
   if (checkId % 50 === 0) prune();
-  log.info(`Check #${checkId} (${trigger}): ${summary}`, { ms: Date.now() - started });
+  // A quiet round only goes to the console: every row in the logs table counts against the Turso free limit.
+  (allEvents.length || !allOk ? log.info : log.debug)(`Check #${checkId} (${trigger}): ${summary}`, { ms: Date.now() - started });
   return { checkId, ok: allOk, summary, events: allEvents };
 }
 
@@ -460,8 +485,11 @@ function scheduleNext(delayMs?: number) {
     rt.nextCheckAt = null;
     return;
   }
-  const jitter = (Math.random() * 2 - 1) * config.jitterSeconds * 1000;
-  const delay = delayMs ?? Math.max(30_000, checkIntervalSeconds() * 1000 + jitter);
+  const intervalMs = effectiveIntervalSeconds() * 1000;
+  // Jitter keeps the pattern from looking robotic, but never more than 20% of a short interval.
+  const jitterMs = Math.min(config.jitterSeconds * 1000, intervalMs * 0.2);
+  const jitter = (Math.random() * 2 - 1) * jitterMs;
+  const delay = delayMs ?? Math.max(config.minCheckIntervalSeconds * 1000, intervalMs + jitter);
   rt.nextCheckAt = new Date(Date.now() + delay).toISOString();
   rt.timer = setTimeout(async () => {
     rt.timer = null;
@@ -470,6 +498,7 @@ function scheduleNext(delayMs?: number) {
     } catch (err) {
       log.error("Scheduled check crashed", { error: (err as Error).message });
     } finally {
+      await announceSlowdown().catch(() => {});
       scheduleNext();
     }
   }, delay);
@@ -510,7 +539,7 @@ export function bootScheduler() {
   }
   setInterval(() => {
     if (!isEnabled() || rt.running) return;
-    const overdue = !rt.nextCheckAt || Date.now() - Date.parse(rt.nextCheckAt) > checkIntervalSeconds() * 2000;
+    const overdue = !rt.nextCheckAt || Date.now() - Date.parse(rt.nextCheckAt) > Math.max(30, effectiveIntervalSeconds() * 2) * 1000;
     if (overdue) {
       log.warn("Watchdog: scheduler was idle, restarting it");
       scheduleNext(1000);

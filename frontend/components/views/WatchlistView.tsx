@@ -1,7 +1,7 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { apiDelete, apiPatch, fmtDate, fmtTime, listingLabel, timeAgo, type NotificationPrefs, type WatchItem } from "@/lib/api";
+import { apiDelete, apiPatch, fmtDate, fmtEvery, fmtTime, listingLabel, timeAgo, type NotificationPrefs, type WatchItem } from "@/lib/api";
 import type { Ctx } from "@/lib/ctx";
 import { Switch } from "../settings/PrefToggles";
 import { Poster } from "../movie/Poster";
@@ -61,7 +61,7 @@ export function WatchlistView({ ctx }: { ctx: Ctx }) {
     <div className="min-w-0 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-zinc-400">
         <span className="min-w-0">
-          {state.watchlist.length} of {state.settings.maxWatchlist} movies monitored · checked together every {Math.round(state.runtime.intervalSeconds / 60)} min
+          {state.watchlist.length} of {state.settings.maxWatchlist} movies monitored · checked together every {fmtEvery(state.runtime.intervalSeconds)}
         </span>
         <button className="btn-ghost sm:text-xs" onClick={() => ctx.go("discover")}>
           + Add movie

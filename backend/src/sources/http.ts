@@ -16,6 +16,9 @@ export class MonitorError extends Error {
   }
 }
 
+/** When the site last answered 429 (too many requests). The monitor slows down for a while after that. */
+export const rateLimit = { hitAt: 0 };
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const backoff = (attempt: number) => Math.min(15000, 1000 * 2 ** (attempt - 1)) + Math.floor(Math.random() * 500);
 
@@ -41,6 +44,7 @@ export async function getJson<T = unknown>(url: string, opts: { allow404?: boole
       });
       if (res.status === 404 && opts.allow404) return null;
       if (res.status === 429 || res.status >= 500) {
+        if (res.status === 429) rateLimit.hitAt = Date.now();
         retryAfterMs = (Number(res.headers.get("retry-after")) || 0) * 1000;
         throw new MonitorError(`HTTP ${res.status} from ${url}`, "http", { status: res.status });
       }

@@ -356,7 +356,7 @@ export function createServer() {
       log.info(`Telegram notifications ${body.telegramEnabled ? "enabled" : "disabled"}`);
     }
     if (typeof body.checkIntervalSeconds === "number" && Number.isFinite(body.checkIntervalSeconds)) {
-      const v = Math.min(3600, Math.max(60, Math.round(body.checkIntervalSeconds)));
+      const v = Math.min(3600, Math.max(config.minCheckIntervalSeconds, Math.round(body.checkIntervalSeconds)));
       setSetting("checkIntervalSeconds", v);
       reschedule();
       log.info(`Check interval set to ${v}s`);

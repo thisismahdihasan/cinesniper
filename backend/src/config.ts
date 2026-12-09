@@ -50,7 +50,9 @@ export const config = {
   timezoneOffset: str("SITE_UTC_OFFSET", "+06:00"),
 
   // Scheduling
-  checkIntervalSeconds: int("CHECK_INTERVAL_SECONDS", 120, 60),
+  /** The fastest the monitor may check. 15 s is only meant for the days tickets are expected to open. */
+  minCheckIntervalSeconds: 15,
+  checkIntervalSeconds: int("CHECK_INTERVAL_SECONDS", 120, 15),
   jitterSeconds: int("CHECK_JITTER_SECONDS", 10, 0),
   autostart: bool("MONITOR_AUTOSTART", true),
   minManualCheckGapSeconds: int("MIN_MANUAL_CHECK_GAP_SECONDS", 20, 5),

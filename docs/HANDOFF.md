@@ -18,7 +18,9 @@ Reusable for any movie. First target: Avengers: Doomsday (release 18 Dec 2026).
 - Live on Render free: `https://cinesniper-backend.onrender.com` (`/health`). Telegram bot works. UptimeRobot pings `/health` every 5 minutes.
 - Turso works: the watchlist survived restarts. Live data from `api.kichole.com` verified (Avengers: Doomsday, Coming Soon, no showtimes).
 - Dashboard live: `https://cinesniper.vercel.app` (Vercel). It loads data from Render. Phone layout fixed on 9 Dec 2026.
-- Not done: Phase 3 (faster, louder alerts), unlock test with `ADMIN_TOKEN` on the live dashboard.
+- Done 9 Dec 2026: check interval can go down to 15 s (Settings), automatic 60 s slowdown for 10 minutes after a 429, and far fewer database writes (see "Turso write budget" in PLAN.md).
+- Not done: repeated "booking open" alert (rest of Phase 3), unlock test with `ADMIN_TOKEN` on the live dashboard.
+- Mahdi plans to watch only 2-3 films (Avengers: Doomsday, maybe Dune). 15 s checks are sized for that, not for 25 films.
 - Mahdi sets things up on his phone, step by step. He may be away from his PC.
 
 ## Hosting (free only)

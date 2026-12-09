@@ -377,11 +377,12 @@ export function getSetting<T>(key: string, fallback: T): T {
   }
 }
 export function setSetting(key: string, value: unknown) {
-  getDb()
-    .prepare(
-      "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-    )
-    .run(key, JSON.stringify(value));
+  const next = JSON.stringify(value);
+  const db = getDb();
+  // Writing the same value again changes nothing, and every write counts against the Turso free limit.
+  const current = db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as { value: string } | undefined;
+  if (current && current.value === next) return;
+  db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(key, next);
 }
 
 /** Keep tables from growing without bound. */

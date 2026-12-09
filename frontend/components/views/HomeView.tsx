@@ -1,7 +1,7 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { apiGet, fmtDate, fmtDateTime, fmtTime, stripHtml, timeAgo, type EventRow, type NotificationRow } from "@/lib/api";
+import { apiGet, fmtDate, fmtDateTime, fmtEvery, fmtTime, stripHtml, timeAgo, type EventRow, type NotificationRow } from "@/lib/api";
 import type { Ctx } from "@/lib/ctx";
 import { Poster } from "../movie/Poster";
 import { JobBadge, STATUS_META } from "../movie/StatusBadge";
@@ -63,7 +63,7 @@ export function HomeView({ ctx }: { ctx: Ctx }) {
         <Info
           label="Next check"
           value={!state.monitoringEnabled ? "Paused" : state.runtime.running ? "Running…" : nextIn === null ? "—" : nextIn === 0 ? "Any second" : `in ${Math.floor(nextIn / 60)}:${String(nextIn % 60).padStart(2, "0")}`}
-          sub={`Every ${Math.round(state.runtime.intervalSeconds / 60)} min`}
+          sub={`Every ${fmtEvery(state.runtime.intervalSeconds)}${state.runtime.slowedUntil ? " (slowed: the site asked us to go easy)" : ""}`}
         />
       </div>
 

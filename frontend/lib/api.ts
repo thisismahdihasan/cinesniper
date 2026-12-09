@@ -140,6 +140,8 @@ export interface State {
     pageBlockedUntil: string | null;
     consecutiveFailures: number;
     intervalSeconds: number;
+    /** Set while the monitor is slowed down because the site answered "too many requests". */
+    slowedUntil?: string | null;
   };
   telegram: { enabled: boolean; configured: boolean };
   authRequired: boolean;
@@ -225,6 +227,13 @@ export function timeAgo(iso: string | null | undefined, now = Date.now()): strin
   if (s < 3600) return `${Math.floor(s / 60)}m ${s % 60}s ago`;
   if (s < 86400) return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m ago`;
   return `${Math.floor(s / 86400)}d ago`;
+}
+/** "15 sec", "30 sec", "2 min", "1 hour". */
+export function fmtEvery(seconds: number): string {
+  if (seconds < 60) return `${seconds} sec`;
+  if (seconds === 3600) return "1 hour";
+  if (seconds % 60 === 0 && seconds < 3600) return `${seconds / 60} min`;
+  return `${seconds} sec`;
 }
 export const apiPatch = <T,>(path: string, token: string, body: unknown) => apiPost<T>(path, token, body, "PATCH");
 export const apiDelete = <T,>(path: string, token: string) => apiPost<T>(path, token, undefined, "DELETE");

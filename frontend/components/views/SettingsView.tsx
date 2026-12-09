@@ -1,14 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import { apiPost, type NotificationPrefs } from "@/lib/api";
+import { apiPost, fmtEvery, type NotificationPrefs } from "@/lib/api";
 import type { Ctx } from "@/lib/ctx";
 import { Controls } from "../settings/Controls";
 import { History } from "../settings/History";
 import { PreferencesPanel } from "../settings/PreferencesPanel";
 import { PrefToggles, Switch } from "../settings/PrefToggles";
 
-const INTERVALS = [60, 120, 180, 300, 600, 900, 1800, 3600];
-const fmtInterval = (s: number) => (s < 3600 ? `${s / 60} min` : "1 hour");
+const INTERVALS = [15, 30, 60, 120, 180, 300, 600, 900, 1800, 3600];
 
 export function SettingsView({ ctx }: { ctx: Ctx }) {
   const { state, token, locked, toast, refresh } = ctx;
@@ -42,16 +41,17 @@ export function SettingsView({ ctx }: { ctx: Ctx }) {
               <button
                 key={s}
                 disabled={locked || busy}
-                onClick={() => save({ checkIntervalSeconds: s }, `Checking every ${fmtInterval(s)}`)}
+                onClick={() => save({ checkIntervalSeconds: s }, `Checking every ${fmtEvery(s)}`)}
                 className={`chip ${s === interval ? "border-gold bg-gold/15 text-gold-soft" : "border-line bg-white/5 text-zinc-300 hover:bg-white/10"}`}
               >
-                {fmtInterval(s)}
+                {fmtEvery(s)}
               </button>
             ))}
           </div>
           <p className="mt-3 text-xs text-zinc-500">
-            One round reads the Star Cineplex listing once, then each watched film&apos;s showtimes, spaced out a little. It never goes below 1 minute, to
-            stay polite to the site.
+            One round reads the Star Cineplex listing once, then each watched film&apos;s showtimes, spaced out a little. It never goes below 15 seconds.
+            Use 15–30 seconds only around the days tickets are expected to open. If the site answers &quot;too many requests&quot;, the monitor slows itself
+            to 60 seconds for 10 minutes and tells you on Telegram.
           </p>
           <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-line bg-black/20 p-4">
             <div className="min-w-0">

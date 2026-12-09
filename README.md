@@ -189,7 +189,7 @@ This uses `docker-compose.yml`: restarts automatically, with data in a named vol
 ## Reliability features
 
 - **Persistent monitoring:** the on/off state lives in the database, so after a crash, redeploy or reboot the server resumes checking by itself. A watchdog restarts the scheduler if it ever stalls, and checks interrupted by a restart are marked as such.
-- **Retries & rate limiting:** each request has a 20 s timeout and 3 attempts with exponential backoff, and it honours `Retry-After`/429. Checks run every 120 s ± 10 s jitter (minimum 60 s). "Check Now" is limited to once per 20 s. Playwright loads one page every 15 min and blocks images/fonts.
+- **Retries & rate limiting:** each request has a 20 s timeout and 3 attempts with exponential backoff, and it honours `Retry-After`/429. Checks run every 120 s by default with a little jitter (at most 20% of the interval). You can choose as low as 15 s in Settings. If the site answers 429, the monitor checks only once a minute for 10 minutes and sends a Telegram message. "Check Now" is limited to once per 20 s. Playwright loads one page every 15 min and blocks images/fonts.
 - **Structure-change detection:** every response is validated (required fields, types, date/time formats). Anything unexpected fails the check as a *structure* error and alerts you immediately. An empty catalogue is treated as an error, never as "film not listed". The Playwright check also alerts if the page no longer has the expected title or booking section.
 - **Never assumes "no tickets" on failure:** a failed check doesn't overwrite the last good data. The dashboard turns 🔴 and says availability is *unknown*.
 - **Health checks:** `GET /health` returns status, last successful check, failure streak and next check time (used by Docker/Railway/Render). You can also point an external uptime monitor (e.g. UptimeRobot) at it.
@@ -253,6 +253,6 @@ cd backend && npm test
 ## Responsible use
 
 - Only public, anonymous GET requests: the same ones the website makes for any visitor. No login, cookies, CAPTCHA solving or anti-bot workarounds. If the site starts blocking requests, the monitor reports an error; it doesn't try to get around the block.
-- One catalogue request plus one request per watched film per round (2 minutes by default, never under 1 minute), spaced out, plus at most one page load per 15 minutes. The watchlist is capped (`MAX_WATCHLIST`, default 25).
+- One catalogue request plus one request per watched film per round (2 minutes by default, never under 15 seconds), spaced out, plus at most one page load per 15 minutes. The watchlist is capped (`MAX_WATCHLIST`, default 25).
 - Not affiliated with Star Cineplex or any studio. Posters are loaded from Star Cineplex's own CDN for display only.
 - If the site's terms change to prohibit automated access, stop the monitor.

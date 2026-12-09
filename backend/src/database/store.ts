@@ -89,6 +89,14 @@ export function upsertListing(list: MovieInfo[]): { newlyListed: MovieRow[]; del
         JSON.stringify(m.genres ?? []), m.language ?? null, m.certificate ?? null, m.durationMinutes, JSON.stringify(m.formats ?? []),
         m.releaseDate, m.localReleaseDate, m.classification, m.bdReleaseMode, m.isNowShowing ? 1 : 0, m.isUpcoming ? 1 : 0,
       ];
+      // Same data as last round? Then write nothing: every write counts against the Turso free limit.
+      // (Nothing reads movies.last_seen_at; "listed" is what matters and it stays 1.)
+      const columns = [
+        "slug", "title", "title_bn", "synopsis", "poster_url", "banner_url", "trailer_url", "genres", "language", "certificate",
+        "duration_minutes", "formats", "release_date", "local_release_date", "classification", "bd_release_mode", "is_now_showing", "is_upcoming",
+      ] as const;
+      const unchanged = existing && existing.listed === 1 && columns.every((c, i) => existing[c] === vals[i]);
+      if (unchanged) continue;
       if (existing) {
         db.prepare(
           `UPDATE movies SET slug=?, title=?, title_bn=?, synopsis=?, poster_url=?, banner_url=?, trailer_url=?, genres=?, language=?, certificate=?,
@@ -375,11 +383,13 @@ export function recordShows(movieRowId: number, shows: ShowInfo[]) {
   const db = getDb();
   const now = nowIso();
   const prev = new Map(
-    (db.prepare("SELECT show_id, bookable, available_seats, status FROM booking_availability WHERE movie_id = ? AND active = 1").all(movieRowId) as {
+    (db.prepare("SELECT show_id, bookable, available_seats, status, total_seats, min_price_bdt FROM booking_availability WHERE movie_id = ? AND active = 1").all(movieRowId) as {
       show_id: string;
       bookable: number;
       available_seats: number | null;
       status: string;
+      total_seats: number | null;
+      min_price_bdt: number | null;
     }[]).map((r) => [r.show_id, r]),
   );
   const hist = db.prepare(
@@ -393,6 +403,17 @@ export function recordShows(movieRowId: number, shows: ShowInfo[]) {
       else if (Boolean(p.bookable) !== s.bookable) hist.run(s.id, movieRowId, s.bookable ? "became_bookable" : "became_unbookable", s.status, s.availableSeats, s.bookable ? 1 : 0, now);
       else if (p.status !== s.status) hist.run(s.id, movieRowId, "status_changed", s.status, s.availableSeats, s.bookable ? 1 : 0, now);
       prev.delete(s.id);
+      // Nothing about this show changed: write nothing (every write counts against the Turso free limit).
+      // Nothing reads booking_availability.last_seen_at.
+      if (
+        p &&
+        p.status === s.status &&
+        p.available_seats === s.availableSeats &&
+        p.total_seats === s.totalSeats &&
+        p.min_price_bdt === s.minPriceBdt &&
+        Boolean(p.bookable) === s.bookable
+      )
+        continue;
       db.prepare(
         `INSERT INTO booking_availability (show_id, movie_id, venue_id, venue_name, hall_name, date, time, starts_at, format, status, total_seats,
            available_seats, bookable, booking_url, min_price_bdt, active, first_seen_at, last_seen_at)
