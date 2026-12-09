@@ -1,6 +1,11 @@
 # CineSniper backend: Node 22 + headless Chromium (Playwright) + SQLite (node:sqlite)
 FROM node:22-bookworm-slim
 
+# HTTPS certificates: without them the Turso connection fails ("no valid native root CA certificates")
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 
