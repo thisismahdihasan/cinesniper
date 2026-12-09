@@ -3,16 +3,18 @@
 Tells you the moment Star Cineplex tickets go on sale. Later, holds your preferred seats and sends the payment link.
 
 ## Status
+- **New chat? Read `docs/HANDOFF.md` first.**
 - **Current phase:** 2 (not started). Phase 1 is done except the live data check.
 - **Base code:** imported from `Prometheus2003/movie-alert`. It has no LICENSE file, so this repo stays **private**.
 - **Already works (in code):** watchlist, availability checks, Telegram alerts, dashboard
 - **Missing:** login, seat selection, seat hold
-- **Checked on 8 Dec 2026** (temporary copy): backend tests 25/25 pass, type check passes on both sides. Frontend `npm audit` reports 2 issues (`postcss`, bundled with Next.js).
+- **Checked on 8 Dec 2026** (temporary copy): backend tests 25/25 pass, type check passes on both sides. The `postcss` audit issue found then is fixed.
 - **Not verified yet:** live data from Star Cineplex, Playwright page check
 
 ## Decisions
 - Personal tool. No sign-up, no multi-user.
-- Database is **SQLite**. No Neon, no Prisma.
+- Database is **SQLite**, to be hosted on **Turso** so data survives restarts. No Neon, no Prisma.
+- Free hosting only: Vercel (frontend), Render free (backend).
 - Keep the existing dashboard, locked with `ADMIN_TOKEN`.
 - Payment and OTP are always done by hand.
 - No bypassing CAPTCHA or bot protection.
@@ -51,7 +53,8 @@ Tells you the moment Star Cineplex tickets go on sale. Later, holds your preferr
 **Goal:** 24/7 monitoring with alerts on your phone. Mostly setup.
 - Create a Telegram bot with BotFather, get the chat id
 - Set `ADMIN_TOKEN`, bot token and chat id in `.env`
-- Host the backend **with a persistent disk** (Railway volume or an always-on PC)
+- Move the database to Turso (`libsql`), keep the local file as fallback
+- Host the backend on Render free, with a pinger on `/health`; frontend on Vercel
 - Add movies and branches from the dashboard
 
 **Note:** Playwright may be blocked from cloud servers. Data checks should keep working.
