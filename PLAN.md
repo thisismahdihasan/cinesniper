@@ -4,7 +4,7 @@ Tells you the moment Star Cineplex tickets go on sale. Later, holds your preferr
 
 ## Status
 - **New chat? Read `docs/HANDOFF.md` first.**
-- **Current phase:** 2 is done (9 Dec 2026): the Vercel dashboard loads live data from the Render backend. Phase 3 is partly done (faster checks, 429 slowdown, silent 15-minute heartbeat); the repeated booking-open alert is still to do.
+- **Current phase:** 2 is done (9 Dec 2026): the Vercel dashboard loads live data from the Render backend. Phase 3 is done (faster checks, 429 slowdown, silent 15-minute heartbeat, friends' group, repeated booking-open alert). Next is Phase 4 (booking research, by hand on a PC).
 - **Live on Render free** (Singapore), Docker build works. Telegram alerts work. UptimeRobot pings `/health` every 5 minutes.
 - **Turso works** (`libsql`): the watchlist survived restarts on 9 Dec 2026. The Docker image needed `ca-certificates` for it.
 - **Live data from `api.kichole.com` verified** on 9 Dec 2026: Avengers: Doomsday listed, Coming Soon, no showtimes yet.
@@ -72,7 +72,6 @@ Tells you the moment Star Cineplex tickets go on sale. Later, holds your preferr
 - **Turso write budget (done 9 Dec 2026):** the free plan allows 10 million rows written a month and every insert, update or delete counts. Films, shows and settings are now written only when they changed, and a quiet round no longer writes a log row. A quiet round writes about 4 rows for one watched film. Keep it that way: do not add per-round writes without checking.
 - **Heartbeat (done 9 Dec 2026):** every 15 minutes (`HEARTBEAT_MINUTES`, 0 = off) a silent Telegram message with a funny line plus the real facts (film status, last check, a warning if the last check failed). Sent only while monitoring is on, so no message means the bot is down or stopped. It writes nothing to the database. The lines are in `backend/src/notifications/lines/` (302 general, 204 Avengers: Doomsday); a line comes back only after all the others were used. To add a film's own lines (say Dune): add a file and one entry in `FILM_LINES` in `lines/index.ts`.
 - **Friends' group + repeated alert (done 9 Dec 2026):** `TELEGRAM_GROUP_CHAT_ID` is an optional second chat. Your own chat (`TELEGRAM_CHAT_ID`) always gets everything. Each film has a "tell the group" switch (default OFF, kept in the settings table, no DB change); the group gets alerts and the heartbeat only for films with it on. System messages (errors, slowdown) are for you only. The "booking open" alert is sent `BOOKING_ALERT_REPEATS` times (5), `BOOKING_ALERT_GAP_SECONDS` (30 s) apart, to you and the group. Repeats live in memory, write nothing to the DB, stop if the film is paused/removed or Telegram is off, and are lost if the server restarts in those two minutes. The group copy is best-effort: if it fails it is only logged.
-- Repeat the "booking open" alert 5 times, 30 seconds apart (this alert only) — still to do
 
 **Files:** `config.ts`, `monitor.ts`, `server.ts`, `notifier.ts`, `SettingsView.tsx`, interval labels in `HomeView.tsx` and `WatchlistView.tsx`, tests
 **Done when:** a test with fake data shows the repeated alert and old tests still pass
